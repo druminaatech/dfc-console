@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+coverage
+*.log
+*.tsbuildinfo
+.git
+.gitignore
+.env
+.env.*
+docs
+*.md
+lib/**/*.test.mjs
+Dockerfile
+.dockerignore

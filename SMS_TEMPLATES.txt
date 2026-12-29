@@ -1,0 +1,268 @@
+================================================================
+        DADA FINANCE & CORPORATION
+        SMS TEMPLATES — COMPLETE REFERENCE
+================================================================
+Total     : 20 Templates
+Type      : All Transactional
+Encoding  : GSM-7 (English)
+Variables : Written as {variableName}
+================================================================
+
+
+----------------------------------------------------------------
+ 1. CUSTOMER_REGISTERED
+    Triggered when a new customer account is created
+----------------------------------------------------------------
+Variables : {name}, {appNo}
+
+Message:
+  Dear {name}, welcome to Dada Finance. Your account has been
+  created. App No: {appNo}. For assistance, contact your
+  nearest branch.
+
+
+----------------------------------------------------------------
+ 2. LOAN_SUBMITTED
+    Triggered when a loan application is submitted for review
+----------------------------------------------------------------
+Variables : {name}, {loanNo}
+
+Message:
+  Dear {name}, your loan application {loanNo} has been
+  received. Our team is reviewing it and will update you
+  soon. - Dada Finance
+
+
+----------------------------------------------------------------
+ 3. LOAN_APPROVED
+    Triggered when a loan application is approved
+----------------------------------------------------------------
+Variables : {name}, {loanNo}, {amount}
+
+Message:
+  Dear {name}, your loan {loanNo} of Rs.{amount} has been
+  approved. Please visit your branch to proceed with
+  disbursement. - Dada Finance
+
+
+----------------------------------------------------------------
+ 4. LOAN_REJECTED
+    Triggered when a loan application is declined
+----------------------------------------------------------------
+Variables : {name}, {loanNo}, {reason}
+
+Message:
+  Dear {name}, your loan application {loanNo} could not be
+  approved. Reason: {reason}. Please visit your branch for
+  more details. - Dada Finance
+
+
+----------------------------------------------------------------
+ 5. LOAN_DISBURSED
+    Triggered when loan amount is transferred to the customer
+----------------------------------------------------------------
+Variables : {name}, {amount}, {loanNo}
+
+Message:
+  Dear {name}, Rs.{amount} has been disbursed for loan
+  {loanNo}. Kindly ensure timely EMI payments.
+  Thank you. - Dada Finance
+
+
+----------------------------------------------------------------
+ 6. EMI_REMINDER
+    Triggered a few days before EMI due date
+----------------------------------------------------------------
+Variables : {name}, {emiAmount}, {loanNo}, {dueDate}
+
+Message:
+  Dear {name}, your EMI of Rs.{emiAmount} for loan {loanNo}
+  is due on {dueDate}. Please pay on time to avoid late
+  charges. - Dada Finance
+
+
+----------------------------------------------------------------
+ 7. EMI_OVERDUE
+    Triggered when an EMI payment is past its due date
+----------------------------------------------------------------
+Variables : {name}, {emiAmount}, {loanNo}, {dueDate}
+
+Message:
+  Dear {name}, your EMI of Rs.{emiAmount} for loan {loanNo}
+  was due on {dueDate} and is still unpaid. Please pay
+  immediately to avoid penalties. - Dada Finance
+
+
+----------------------------------------------------------------
+ 8. PAYMENT_RECEIVED
+    Triggered when a payment is successfully recorded
+----------------------------------------------------------------
+Variables : {name}, {amount}, {loanNo}, {receiptNo}
+
+Message:
+  Dear {name}, payment of Rs.{amount} received for loan
+  {loanNo}. Receipt No: {receiptNo}. Thank you for your
+  timely payment. - Dada Finance
+
+
+----------------------------------------------------------------
+ 9. LOAN_COMPLETED
+    Triggered when all EMIs are fully paid off
+----------------------------------------------------------------
+Variables : {name}, {loanNo}
+
+Message:
+  Dear {name}, congratulations! Your loan {loanNo} has been
+  fully repaid. We appreciate your trust in
+  Dada Finance. - Dada Finance
+
+
+----------------------------------------------------------------
+10. LOAN_CLOSED
+    Triggered when a loan account is officially closed
+----------------------------------------------------------------
+Variables : {name}, {loanNo}
+
+Message:
+  Dear {name}, your loan account {loanNo} is now closed.
+  Please collect your original documents from your branch.
+  Thank you. - Dada Finance
+
+
+----------------------------------------------------------------
+11. LOAN_RENEWAL
+    Triggered when an existing loan is renewed
+----------------------------------------------------------------
+Variables : {name}, {loanNo}, {newAmount}, {newTenure}
+
+Message:
+  Dear {name}, your loan {loanNo} has been renewed.
+  Amount: Rs.{newAmount}, Tenure: {newTenure} months.
+  Your new schedule will be shared soon. - Dada Finance
+
+
+----------------------------------------------------------------
+12. OTP
+    Triggered for OTP-based verification flows
+----------------------------------------------------------------
+Variables : {otp}, {purpose}
+
+Message:
+  {otp} is your OTP for {purpose} at Dada Finance. It is
+  valid for 10 minutes. Do not share this OTP with
+  anyone. - Dada Finance
+
+
+----------------------------------------------------------------
+13. KYC_VERIFIED
+    Triggered when KYC documents are verified successfully
+----------------------------------------------------------------
+Variables : {name}, {appNo}
+
+Message:
+  Dear {name}, your KYC for App No. {appNo} has been
+  verified successfully. You may now apply for a
+  loan. - Dada Finance
+
+
+----------------------------------------------------------------
+14. KYC_REJECTED
+    Triggered when KYC verification fails or is rejected
+----------------------------------------------------------------
+Variables : {name}, {appNo}, {reason}
+
+Message:
+  Dear {name}, KYC for App No. {appNo} could not be
+  verified. Reason: {reason}. Please visit your branch
+  with valid documents. - Dada Finance
+
+
+----------------------------------------------------------------
+15. EMPLOYEE_CREDENTIALS
+    Triggered when a new employee account is created
+----------------------------------------------------------------
+Variables : {name}, {email}, {password}
+
+Message:
+  Dear {name}, your Dada Finance account is ready.
+  Email: {email}, Password: {password}. Please change
+  your password on first login. - Dada Finance
+
+
+----------------------------------------------------------------
+16. PASSWORD_CHANGED
+    Triggered when an account password is changed
+----------------------------------------------------------------
+Variables : {name}
+
+Message:
+  Dear {name}, your Dada Finance account password has been
+  changed. If this was not done by you, please contact
+  your branch immediately. - Dada Finance
+
+
+----------------------------------------------------------------
+17. ACCOUNT_DEACTIVATED
+    Triggered when a user account is deactivated
+----------------------------------------------------------------
+Variables : {name}
+
+Message:
+  Dear {name}, your Dada Finance account has been
+  deactivated. If this is an error, please contact your
+  branch immediately. - Dada Finance
+
+
+----------------------------------------------------------------
+18. DOCUMENT_UPLOADED
+    Triggered when a customer document is received
+----------------------------------------------------------------
+Variables : {name}, {documentType}
+
+Message:
+  Dear {name}, your document {documentType} has been
+  received and is under review. We will update you
+  shortly. - Dada Finance
+
+
+----------------------------------------------------------------
+19. SUPPORT_TICKET_CREATED
+    Triggered when a support request is raised
+----------------------------------------------------------------
+Variables : {name}, {ticketId}
+
+Message:
+  Dear {name}, your support request has been registered.
+  Ticket No: #{ticketId}. Our team will reach out to you
+  within 24 hours. - Dada Finance
+
+
+----------------------------------------------------------------
+20. SUPPORT_TICKET_RESOLVED
+    Triggered when a support ticket is marked resolved
+----------------------------------------------------------------
+Variables : {name}, {ticketId}
+
+Message:
+  Dear {name}, your support ticket #{ticketId} has been
+  resolved. For further assistance, please contact your
+  branch. - Dada Finance
+
+
+================================================================
+ FILE LOCATIONS
+================================================================
+Seed Script   : backend/prisma/seed-sms-templates.js
+Service       : backend/src/modules/sms-templates/sms-template.service.js
+Routes        : backend/src/modules/sms-templates/sms-template.routes.js
+Notifications : backend/src/modules/notifications/notification.service.js
+Frontend UI   : frontend/components/settings/SmsTemplateSettings.tsx
+View in App   : http://localhost:3000/settings  ->  SMS Templates tab
+
+================================================================
+ HOW TO SEED
+================================================================
+  cd backend
+  npm run seed:sms-templates
+
+================================================================

@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<!--
+  Dada Finance — Brand kit / design-system reference.
+  Mirrors these sources (values copied, not invented):
+    frontend/app/globals.css            CSS variables (light + .dark), base styles, keyframes, utilities
+    frontend/app/layout.tsx             Inter font, theme colour #462C7D, next-themes (class strategy, default light)
+    frontend/lib/colors.ts              COLORS map (JS aliases of the variables + chart colours)
+    frontend/lib/fonts.ts               Manrope, JetBrains Mono, Noto Sans Gujarati, Material Symbols subset
+    frontend/components/ui/*            Button, Badge, Card, Input, Select, Textarea, Modal, ConfirmDialog,
+                                        StandardTable, DataTableToolbar, RowActions, MaterialIcon, TopLoader, ThemeToggle
+    frontend/components/settings/ui.tsx inputCls, primaryBtnCls, secondaryBtnCls, Field, Toggle
+    frontend/components/feedback/ToastItem.tsx, components/customers/TabBar.tsx, PersonPhoto.tsx
+    frontend/components/layout/Sidebar.tsx, Topbar.tsx, PageHeader.tsx, components/NotFoundView.tsx
+    frontend/app/(dashboard)/dashboard/page.tsx, tools/emi-calculator/page.tsx (charts)
+  Styling is Tailwind CSS v4 via @tailwindcss/postcss; there is no tailwind.config file (theme = Tailwind defaults).
+  UPDATE THIS FILE whenever any of the sources above change.
+  Fonts and logo load by relative path (../app/fonts, ../public), so keep this file in frontend/docs/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dada Finance — Brand Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* ── App fonts (self-hosted in the app) ── */
+@font-face { font-family: 'Inter'; src: url('../app/fonts/Inter-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Material Symbols Rounded'; src: url('../app/fonts/MaterialSymbolsRounded-subset.woff2') format('woff2'); font-weight: 400; font-display: block; }
+
+/* ── Tokens: copied verbatim from frontend/app/globals.css ── */
+:root {
+  --bg: #F0F4F8; --surface: #FFFFFF; --card: #FFFFFF; --form-field: #F8FAFC;
+  --topbar-bg: rgba(255,255,255,0.88); --sidebar-bg: #FFFFFF; --sidebar-hover: #F1F5F9; --sidebar-active: #EEF2FF;
+  --text-primary: #0A0F1E; --text-secondary: #374151; --text-muted: #5B6472;
+  --border: #E2E8F0; --border-light: #F1F5F9; --hover: #F1F5F9;
+  --accent: #4F46E5; --accent-hover: #4338CA; --accent-light: #6366F1; --accent-dark: #3730A3;
+  --accent-tint: rgba(79, 70, 229, 0.08); --accent-tint-md: rgba(79, 70, 229, 0.14);
+  --accent-fill: #4F46E5; --accent-fill-hover: #4338CA; /* fill behind white text; not overridden in .dark */
+  --accent2: #0EA5E9; --accent2-tint: rgba(14, 165, 233, 0.10);
+  --success: #10B981; --success-tint: rgba(16, 185, 129, 0.10);
+  --warning: #F59E0B; --warning-tint: rgba(245, 158, 11, 0.10);
+  --error: #EF4444; --error-tint: rgba(239, 68, 68, 0.10);
+  --info: #3B82F6; --info-tint: rgba(59, 130, 246, 0.10);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.10), 0 4px 8px rgba(15, 23, 42, 0.04);
+  --shadow-sidebar: 2px 0 16px rgba(15, 23, 42, 0.06);
+  --toast-success-bg: #f0fdf4; --toast-success-border: #86efac; --toast-success-icon: #16a34a; --toast-success-text: #14532d;
+  --toast-error-bg: #fef2f2; --toast-error-border: #fca5a5; --toast-error-icon: #dc2626; --toast-error-text: #7f1d1d;
+  --toast-warning-bg: #fffbeb; --toast-warning-border: #fcd34d; --toast-warning-icon: #d97706; --toast-warning-text: #78350f;
+  --toast-info-bg: #eff6ff; --toast-info-border: #93c5fd; --toast-info-icon: #2563eb; --toast-info-text: #1e3a5f;
+  /* Doc-only helpers (Sidebar.tsx hard-coded values, not CSS variables in the app) */
+  --sb-panel: #FFFFFF; --sb-text: #16151f; --sb-line: #e3e2ea; --sb-muted: #9a98a8; --sb-secondary: #5d5b6b;
+  --sb-hover: #f4f4f8; --sb-on-text: #4338ca; --sb-on-bg: #eef0ff; --sb-item: #3d3b4a; --sb-search: #f4f4f8;
+}
+.dark {
+  --bg: #0D1117; --surface: #161B22; --card: #1C2128; --form-field: #1C2128;
+  --topbar-bg: rgba(22,27,34,0.92); --sidebar-bg: #161B22; --sidebar-hover: #1C2128; --sidebar-active: rgba(79, 70, 229, 0.12);
+  --text-primary: #E6EDF3; --text-secondary: #8B949E; --text-muted: #848D97;
+  --border: #30363D; --border-light: #21262D; --hover: #1C2128;
+  --accent: #818CF8; --accent-hover: #6366F1; --accent-light: #A5B4FC; --accent-dark: #4F46E5;
+  --accent-tint: rgba(129, 140, 248, 0.12); --accent-tint-md: rgba(129, 140, 248, 0.20);
+  --accent2: #38BDF8; --accent2-tint: rgba(56, 189, 248, 0.10);
+  --success: #3FB950; --success-tint: rgba(63, 185, 80, 0.12);
+  --warning: #D29922; --warning-tint: rgba(210, 153, 34, 0.12);
+  --error: #F85149; --error-tint: rgba(248, 81, 73, 0.12);
+  --info: #58A6FF; --info-tint: rgba(88, 166, 255, 0.12);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3); --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5); --shadow-sidebar: 2px 0 16px rgba(0, 0, 0, 0.4);
+  --toast-success-bg: #0d2818; --toast-success-border: #3fb950; --toast-success-icon: #3fb950; --toast-success-text: #aff5b4;
+  --toast-error-bg: #2d0f0e; --toast-error-border: #f85149; --toast-error-icon: #f85149; --toast-error-text: #ffa198;
+  --toast-warning-bg: #2d1f00; --toast-warning-border: #d29922; --toast-warning-icon: #d29922; --toast-warning-text: #e3b341;
+  --toast-info-bg: #0d1f38; --toast-info-border: #58a6ff; --toast-info-icon: #58a6ff; --toast-info-text: #cae8ff;
+  --sb-panel: #14131c; --sb-text: #ecebf3; --sb-line: #2c2b38; --sb-secondary: #a09eb0;
+  --sb-hover: rgba(255,255,255,0.05); --sb-on-text: #a5b4fc; --sb-on-bg: rgba(79,70,229,0.20); --sb-item: #c9c7d6; --sb-search: #1c1b26;
+}
+
+/* ── Page chrome (uses the app's own tokens) ── */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text-primary);
+  -webkit-font-smoothing: antialiased; transition: background-color .3s ease, color .3s ease; font-size: 14px; line-height: 1.5; }
+:is(button, a, summary, [role="button"], [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 12px; background: var(--sidebar-bg); border-right: 1px solid var(--border); box-shadow: var(--shadow-sidebar); font-family: 'Manrope', 'Inter', sans-serif; }
+.toc .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; }
+.toc .brand .mark { width: 36px; height: 36px; border-radius: 10px; background: #f1f1f6; display: grid; place-items: center; }
+.dark .toc .brand .mark { background: #fff; }
+.toc .brand img { width: 78%; height: 78%; object-fit: contain; }
+.toc a { display: flex; gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--text-secondary); text-decoration: none; }
+.toc a:hover { background: var(--sidebar-hover); }
+.toc a span { color: var(--text-muted); font-variant-numeric: tabular-nums; width: 18px; }
+.toc .theme { margin: 0 8px 14px; width: calc(100% - 16px); }
+main { padding: 32px 40px 80px; max-width: 1180px; }
+section { padding: 28px 0 8px; border-bottom: 1px solid var(--border); scroll-margin-top: 12px; }
+h1 { font-size: 28px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.02em; }
+h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+h2 .n { font-size: 13px; color: var(--accent); font-weight: 700; }
+h3 { font-size: 13px; font-weight: 700; margin: 20px 0 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; }
+p.lead { color: var(--text-secondary); margin: 0 0 16px; max-width: 760px; }
+code, pre { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 12px; }
+code { background: var(--hover); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--hover); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; overflow-x: auto; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.demo { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 8px 0; }
+.note { font-size: 12px; color: var(--text-muted); }
+table.ref { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 16px; }
+table.ref th, table.ref td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.ref th { background: var(--hover); color: var(--text-secondary); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+.chip { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); vertical-align: -2px; margin-right: 6px; }
+.pass { color: var(--success); font-weight: 700; } .fail { color: var(--error); font-weight: 700; }
+
+/* Swatches */
+.sw { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.sw .c { height: 64px; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 18px; font-weight: 700; }
+.sw .m { padding: 8px 10px; font-size: 11px; line-height: 1.55; }
+.sw .m b { font-size: 12px; display: block; }
+
+/* ── Components rebuilt from the app's class names ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-weight: 600; border-radius: 12px; cursor: pointer; transition: all .3s; border: none; color: #fff; }
+.btn.sm { padding: 6px 12px; font-size: 12px; } .btn.md { padding: 8px 16px; font-size: 14px; } .btn.lg { padding: 10px 20px; font-size: 14px; }
+.btn:hover { transform: scale(1.02); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn.primary { background: linear-gradient(135deg, var(--accent-fill) 0%, var(--accent-fill-hover) 100%); box-shadow: var(--shadow-lg); }
+.btn.primary:hover { background: var(--accent-fill-hover); box-shadow: var(--shadow-sidebar); }
+.btn.success { background: linear-gradient(135deg, #047857 0%, #065F46 100%); box-shadow: 0 4px 14px rgba(16,185,129,.3); }
+.btn.success:hover { background: linear-gradient(135deg, #065F46 0%, #064E3B 100%); }
+.btn.danger { background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); box-shadow: 0 4px 14px rgba(239,68,68,.3); }
+.btn.danger:hover { background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%); }
+.btn.outline { background: transparent; color: var(--accent); border: 2px solid var(--accent); box-shadow: 0 2px 8px var(--accent-tint); }
+.btn.outline:hover { background: linear-gradient(135deg, var(--accent-fill) 0%, var(--accent-fill-hover) 100%); color: #fff; border-color: transparent; }
+.btn.ghost { background: transparent; color: var(--text-primary); border: 1px solid var(--border-light); }
+.btn.ghost:hover { background: var(--hover); }
+.spin { width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 9999px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-settings { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 8px; background: var(--accent-fill); color: #fff; font: 600 14px inherit; font-family: inherit; border: 0; cursor: pointer; transition: background .15s; }
+.btn-settings:hover { background: var(--accent-fill-hover); }
+.btn-settings2 { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-settings2:hover { background: #f8fafc; }
+.btn-toolbar { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 12px; color: #fff; border: 0; background: linear-gradient(135deg, var(--accent-fill-hover), var(--accent-fill)); box-shadow: 0 4px 14px var(--accent-tint); cursor: pointer; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+.badge i { width: 6px; height: 6px; border-radius: 9999px; flex-shrink: 0; }
+/* Light: Tailwind palette (v3 hex; v4 ships the same hues as oklch). text-slate-600 is overridden to #374151 in globals.css */
+.b-DRAFT { background: #f1f5f9; color: #374151; } .b-NEW { background: rgb(239 246 255 / .8); color: #1d4ed8; }
+.b-PENDING_APPROVAL { background: rgb(255 247 237 / .8); color: #c2410c; } .b-CHANGES_REQUESTED { background: rgb(254 252 232 / .8); color: #854d0e; }
+.b-APPROVED, .b-COMPLETED { background: rgb(236 253 245 / .8); color: #047857; } .b-DISBURSEMENT_PENDING { background: rgb(245 243 255 / .8); color: #6d28d9; }
+.b-DISBURSED { background: rgb(70 44 125 / .1); color: #462C7D; } .b-ACTIVE { background: rgb(236 254 255 / .8); color: #0e7490; }
+.b-OVERDUE, .b-REJECTED { background: rgb(254 242 242 / .8); color: #b91c1c; } .b-WRITTEN_OFF, .b-CANCELLED { background: #f3f4f6; color: #4b5563; }
+.dark .b-DRAFT { background: rgb(30 41 59 / .4); color: var(--text-secondary); } .dark .b-NEW { background: rgb(30 58 138 / .2); color: #93c5fd; }
+.dark .b-PENDING_APPROVAL { background: rgb(124 45 18 / .2); color: #fdba74; } .dark .b-CHANGES_REQUESTED { background: rgb(113 63 18 / .2); color: #fde047; }
+.dark .b-APPROVED, .dark .b-COMPLETED { background: rgb(6 78 59 / .2); color: #6ee7b7; } .dark .b-DISBURSEMENT_PENDING { background: rgb(76 29 149 / .2); color: #c4b5fd; }
+.dark .b-DISBURSED { background: rgb(213 82 163 / .15); color: #D552A3; } .dark .b-ACTIVE { background: rgb(22 78 99 / .2); color: #67e8f9; }
+.dark .b-OVERDUE, .dark .b-REJECTED { background: rgb(127 29 29 / .2); color: #fca5a5; } .dark .b-WRITTEN_OFF, .dark .b-CANCELLED { background: rgb(31 41 55 / .4); color: var(--text-secondary); }
+.pill-count { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; background: var(--accent-tint); color: var(--accent); }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 240px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.field label .req { color: var(--error); margin-left: 2px; }
+.input { height: 44px; padding: 0 16px; font-family: inherit; font-size: 14px; border-radius: 12px; outline: none; width: 100%; background: var(--form-field); color: var(--text-primary);
+  border: 1.5px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: all .15s; }
+.input:focus, .input.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), 0 1px 2px rgba(0,0,0,.04); }
+.input.err { border-color: var(--error); }
+textarea.input { height: auto; padding: 12px 16px; resize: none; }
+.errmsg { font-size: 12px; color: var(--error); margin: 0; }
+.select { position: relative; } .select .input { text-align: left; display: flex; align-items: center; padding-right: 40px; cursor: pointer; }
+.select .chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+.listbox { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,.18), 0 4px 12px rgba(0,0,0,.1); padding: 6px 0; margin-top: 4px; animation: selectDropIn .15s ease; }
+.listbox div { padding: 10px 14px; font-size: 14px; display: flex; justify-content: space-between; }
+.listbox .ph { color: var(--text-secondary); font-style: italic; } .listbox .on { color: var(--accent); background: var(--accent-tint); font-weight: 600; } .listbox .f { background: var(--hover); }
+@keyframes selectDropIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.search { position: relative; max-width: 384px; flex: 1; min-width: 200px; }
+.search .input { height: 40px; padding-left: 36px; background: var(--card); border-width: 1px; box-shadow: none; }
+.search .mi { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+.toggle { position: relative; width: 44px; height: 24px; border-radius: 9999px; border: 0; background: #cbd5e1; cursor: pointer; transition: background-color .15s; flex-shrink: 0; }
+.toggle[aria-checked="true"] { background: var(--accent); }
+.toggle span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 9999px; box-shadow: 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); transition: transform .15s; }
+.toggle[aria-checked="true"] span { transform: translateX(20px); }
+.chk { width: 16px; height: 16px; accent-color: var(--accent); }
+
+.card { background: var(--card); border-radius: 16px; border: 1px solid #f3f4f6; box-shadow: 0 4px 16px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.06); transition: all .3s; overflow: hidden; }
+.dark .card { border-color: var(--border); }
+.card:hover { box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); transform: translateY(-4px); }
+.dark .card:hover { box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+.card-h { padding: 16px 24px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to right, rgba(245,158,11,.06), var(--surface)); }
+.dark .card-h { border-color: var(--border); }
+.card-h h4 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #1A1A1A; }
+.dark .card-h h4 { color: var(--text-primary); }
+.card-h h4 i { width: 4px; height: 20px; border-radius: 9999px; background: linear-gradient(to bottom, var(--warning), var(--warning)); box-shadow: 0 2px 8px rgba(245,158,11,.25); }
+.card-b { padding: 24px; }
+.glass-card { background: rgba(255,255,255,.7); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); border: 1px solid rgba(226,232,240,.8); border-radius: 16px; box-shadow: var(--shadow-md); padding: 20px; }
+.dark .glass-card { background: rgba(22,27,34,.8); border: 1px solid rgba(48,54,61,.8); }
+.elev { height: 80px; border-radius: 12px; background: var(--card); display: grid; place-items: center; font-size: 12px; color: var(--text-secondary); }
+.rad { height: 64px; background: var(--accent-tint-md); border: 1.5px solid var(--accent); display: grid; place-items: center; font-size: 11px; color: var(--text-primary); }
+
+.tbl { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--card); box-shadow: 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl thead tr { background: var(--hover); border-bottom: 1px solid var(--border); }
+.tbl th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .025em; color: var(--text-secondary); }
+.tbl td { padding: 12px 16px; color: var(--text-primary); border-bottom: 1px solid var(--border); }
+.tbl tbody tr:nth-child(even) { background: var(--hover); } .tbl tbody tr.sel { background: var(--accent-tint); }
+.tbl .foot { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; background: var(--hover); color: var(--text-secondary); }
+.pg { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 0; background: none; color: var(--text-secondary); font-family: inherit; }
+.pg.on { background: linear-gradient(135deg, var(--accent-fill-hover), var(--accent-fill)); color: #fff; box-shadow: 0 2px 8px var(--accent-tint); }
+.density { display: inline-flex; gap: 2px; padding: 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--hover); }
+.density b { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--text-secondary); } .density b.on { background: var(--accent-fill); color: #fff; }
+
+.toast { position: relative; display: flex; align-items: flex-start; width: 100%; max-width: 384px; padding: 16px; background: #fff; border-radius: 8px; border: 1px solid #f1f5f9;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); overflow: hidden; animation: toastSlideIn .3s cubic-bezier(.16,1,.3,1) forwards; }
+.dark .toast { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-lg); }
+.toast .ti { margin-right: 12px; } .toast .tt { font-size: 14px; font-weight: 600; margin: 0; } .toast .td { font-size: 12px; color: #4B5563; margin: 4px 0 0; }
+.dark .toast .td { color: var(--text-secondary); }
+.toast .tx { margin-left: auto; color: #9ca3af; font-size: 16px; line-height: 1; padding: 4px; }
+.toast .tp { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #f1f5f9; } .dark .toast .tp { background: #334155; }
+.toast .tp i { display: block; height: 100%; width: 60%; background: var(--accent); }
+.alert-tok { padding: 12px 14px; border-radius: 12px; border: 1px solid; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+@keyframes toastSlideIn { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes toast-progress { 0% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.animate-toast-progress { transform-origin: left; animation: toast-progress 4s linear infinite; }
+
+.mi { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 20px; width: 20px; height: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; white-space: nowrap; direction: ltr; font-feature-settings: 'liga'; font-optical-sizing: none; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; -webkit-font-smoothing: antialiased; user-select: none; }
+.mi.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.icons div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 10px; color: var(--text-secondary); text-align: center; word-break: break-all; }
+.icons .mi { font-size: 24px; width: 24px; height: 24px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; color: var(--text-primary); }
+
+.avatar { border-radius: 9999px; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; font-family: 'Manrope', sans-serif; }
+.photo-fallback { border-radius: 16px; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.photo { border-radius: 16px; border: 2px solid var(--accent); }
+
+.tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs button { padding: 12px 20px; font-family: inherit; font-size: 14px; font-weight: 500; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--accent); background: var(--accent-tint); border-bottom-color: var(--accent); }
+.tabs .num { font-size: 11px; font-weight: 700; opacity: .7; } .tabs .cnt { font-size: 10px; padding: 2px 6px; border-radius: 9999px; background: var(--hover); color: var(--text-secondary); }
+
+.stepper { display: flex; align-items: center; gap: 0; }
+.stepper .dot { width: 24px; height: 24px; border-radius: 9999px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.stepper .lbl { font-size: 12px; margin-left: 6px; } .stepper .bar { height: 1px; width: 16px; margin: 0 4px; }
+.toploader { height: 3px; background: #4F46E5; box-shadow: 0 0 10px #4F46E5, 0 0 5px #6366F1; width: 62%; border-radius: 0 2px 2px 0; }
+
+.backdrop { position: relative; border-radius: 16px; overflow: hidden; padding: 32px; background: rgb(0 0 0 / .5); }
+.dark .backdrop { background: rgb(0 0 0 / .7); }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; max-width: 384px; margin: 0 auto; box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); }
+.dark .modal { box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+.modal .mh { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+.modal .mh h4 { margin: 0; font-size: 16px; font-weight: 600; } .modal .mb { padding: 24px; font-size: 14px; color: #374151; } .dark .modal .mb { color: #cbd5e1; }
+.modal .mf { display: flex; gap: 12px; justify-content: flex-end; padding: 0 24px 24px; }
+.drawer-demo { position: relative; height: 260px; border-radius: 16px; overflow: hidden; background: rgba(22,21,31,.4); }
+.drawer-demo .panel { position: absolute; inset: 0 auto 0 0; width: 260px; background: var(--sb-panel); color: var(--sb-text); box-shadow: 12px 0 32px -12px rgba(22,21,31,.3); padding: 16px 12px; font-family: 'Manrope', sans-serif; }
+.tip { display: inline-block; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: #16151f; color: #fff; box-shadow: 0 8px 20px -8px rgba(22,21,31,.5); font-family: 'Manrope', sans-serif; }
+.menu { width: 220px; border-radius: 12px; border: 1px solid var(--border); padding: 6px 0; background: var(--card); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+.menu div { height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 12px; font-weight: 500; }
+.menu div:hover { background: var(--hover); } .menu .danger { color: var(--error); }
+.filterpanel { width: 288px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); overflow: hidden; box-shadow: 0 20px 60px rgba(70,44,125,.18); }
+.filterpanel .fh { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--hover); }
+.filterpanel .fh b { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+
+.skel { height: 16px; border-radius: 6px; background: linear-gradient(90deg, var(--hover) 25%, var(--border) 50%, var(--hover) 75%); background-size: 200% 100%; animation: shimmer-tbl 1.4s infinite; }
+@keyframes shimmer-tbl { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes shimmer { 0% { background-position: -800px 0; } 100% { background-position: 800px 0; } }
+.animate-shimmer { background: linear-gradient(90deg, transparent, rgba(79,70,229,.06), transparent); background-size: 800px 100%; animation: shimmer 2s infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.animate-float { animation: float 5s ease-in-out infinite; }
+@keyframes blob { 0% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(.9); } 100% { transform: translate(0,0) scale(1); } }
+.animate-blob { animation: blob 7s infinite; }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+.motion-box { height: 72px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; position: relative; }
+.motion-box .ball { width: 28px; height: 28px; border-radius: 9999px; background: var(--accent); }
+
+.sb { width: 272px; background: var(--sb-panel); color: var(--sb-text); border: 1px solid var(--sb-line); border-radius: 16px; padding: 12px; font-family: 'Manrope', sans-serif; }
+.sb .sec { font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sb-muted); padding: 12px 10px 4px; }
+.sb .it { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 10px; height: 40px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--sb-item); }
+.sb .it:hover { background: var(--sb-hover); } .sb .it.on { color: var(--sb-on-text); font-weight: 700; background: var(--sb-on-bg); }
+.sb .sub { margin-left: 20px; padding-left: 12px; border-left: 1px solid var(--sb-line); }
+.sb .sub .it { height: 36px; color: var(--sb-secondary); }
+.sb .srch { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--sb-search); color: #8a8898; font-size: 14px; margin: 4px 0 8px; }
+.sb kbd { margin-left: auto; font-family: inherit; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--sb-line); background: var(--sb-panel); }
+.topbar { height: 64px; display: flex; align-items: center; padding: 0 24px; gap: 8px; background: var(--topbar-bg); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text-secondary); }
+.topbar b { color: var(--text-primary); }
+
+.chart { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.chart text { font-size: 11px; fill: var(--text-muted); font-family: inherit; }
+.charttip { display: inline-block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .toc { position: static; height: auto; } main { padding: 20px; } }
+@media print { .toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Sections">
+  <div class="brand"><div class="mark"><img src="../public/LOGO.png" alt=""></div><div><b style="font-size:15px;font-weight:800">Dada Finance</b><br><span class="note">Brand kit</span></div></div>
+  <button class="btn ghost sm theme" type="button" id="themeBtn" aria-pressed="false">Switch to dark mode</button>
+  <a href="#logo"><span>01</span>Logo</a>
+  <a href="#color"><span>02</span>Color</a>
+  <a href="#gradients"><span>03</span>Gradients</a>
+  <a href="#type"><span>04</span>Typography</a>
+  <a href="#buttons"><span>05</span>Buttons &amp; Badges</a>
+  <a href="#forms"><span>06</span>Form Controls</a>
+  <a href="#cards"><span>07</span>Cards / Radius / Elevation</a>
+  <a href="#tables"><span>08</span>Tables</a>
+  <a href="#alerts"><span>09</span>Alerts (Toasts)</a>
+  <a href="#avatars"><span>10</span>Avatars</a>
+  <a href="#icons"><span>11</span>Icons</a>
+  <a href="#charts"><span>12</span>Charts</a>
+  <a href="#layout"><span>13</span>Layout &amp; Spacing</a>
+  <a href="#motion"><span>14</span>Motion</a>
+  <a href="#status"><span>15</span>Status colors</a>
+  <a href="#progress"><span>16</span>Progress</a>
+  <a href="#tabs"><span>17</span>Tabs</a>
+  <a href="#overlays"><span>18</span>Overlays</a>
+  <a href="#loading"><span>19</span>Loading states</a>
+  <a href="#empty"><span>20</span>Empty states</a>
+  <a href="#nav"><span>21</span>Navigation</a>
+  <a href="#a11y"><span>22</span>Accessibility notes</a>
+  <a href="#tokens"><span>23</span>Design tokens</a>
+  <a href="#omitted"><span>—</span>Not included</a>
+</nav>
+
+<main>
+<h1>Dada Finance — Design System</h1>
+<p class="lead">“Calm Light Fintech Theme” (globals.css). Next.js + Tailwind CSS v4, no Tailwind config: spacing, type scale and radii are Tailwind defaults, colours come from CSS variables. Light is the default theme; dark is the <code>.dark</code> class set by next-themes (<code>attribute="class"</code>, <code>enableSystem={false}</code>). Use the toggle at the top left to view either.</p>
+
+<!-- 01 -->
+<section id="logo">
+  <h2><span class="n">01</span>Logo</h2>
+  <p class="lead">Files in <code>frontend/public/</code>. The app shows <code>LOGO.png</code> (mark) inside a 36×36 tile, radius 10px, image at 78%. Tile is <code>#f1f1f6</code> in light and white in dark so the mark keeps its colours.</p>
+  <div class="row">
+    <div class="demo" style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:10px;background:#f1f1f6;display:grid;place-items:center" class="logo-tile"><img src="../public/LOGO.png" alt="Dada Finance mark" style="width:78%;height:78%;object-fit:contain"></div>
+      <div style="font-family:Manrope,sans-serif;line-height:1.2"><b style="font-size:15px;font-weight:800">Dada Finance</b><br><span style="font-size:12px;color:var(--sb-secondary)">Loan Management</span></div>
+    </div>
+    <div class="demo"><img src="../public/Dada_Finance_Full_Logo%201.png" alt="Dada Finance full logo" style="height:90px;display:block"></div>
+  </div>
+  <pre>&lt;div class="w-9 h-9 shrink-0 rounded-[10px] bg-[#f1f1f6] grid place-items-center dark:bg-white"&gt;
+  &lt;img src="/LOGO.png" alt="" class="w-[78%] h-[78%] object-contain" /&gt;
+&lt;/div&gt;</pre>
+  <p class="note">The full logo is used by printed loan documents (<code>DocTemplate.tsx</code>). PWA icons are in <code>public/icons/</code>. Browser theme colour: <code>#462C7D</code>.</p>
+</section>
+
+<!-- 02 -->
+<section id="color">
+  <h2><span class="n">02</span>Color</h2>
+  <p class="lead">Ratios are WCAG 2.x contrast against <code>--surface</code> (#FFFFFF light / #161B22 dark), computed from the hex values. AA needs 4.5:1 for body text, 3:1 for large text and UI parts.</p>
+  <h3>Brand</h3>
+  <div class="grid">
+    <div class="sw"><div class="c" style="background:#462C7D;color:#fff">Aa</div><div class="m"><b>Brand purple</b>#462C7D · hsl(259 48% 33%)<br>on white 10.96:1 <span class="pass">AAA</span><br>theme-color, DISBURSED badge, EMI principal</div></div>
+    <div class="sw"><div class="c" style="background:#D552A3;color:#fff">Aa</div><div class="m"><b>Brand pink</b>#D552A3 · hsl(323 61% 58%)<br>on dark surface 4.58:1 <span class="pass">AA</span><br>DISBURSED badge (dark)</div></div>
+    <div class="sw"><div class="c" style="background:#831C91;color:#fff">Aa</div><div class="m"><b>Interest magenta</b>#831C91 · hsl(293 68% 34%)<br>EMI calculator interest slice</div></div>
+  </div>
+  <h3>Light theme (:root)</h3>
+  <div class="grid">
+    <div class="sw"><div class="c" style="background:#4F46E5;color:#fff">Aa</div><div class="m"><b>--accent</b>#4F46E5 · hsl(243 75% 59%)<br>6.29:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#4338CA;color:#fff">Aa</div><div class="m"><b>--accent-hover</b>#4338CA · hsl(245 58% 51%)<br>7.90:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#6366F1;color:#fff">Aa</div><div class="m"><b>--accent-light</b>#6366F1 · hsl(239 84% 67%)<br>4.47:1 <span class="fail">AA large only</span></div></div>
+    <div class="sw"><div class="c" style="background:#3730A3;color:#fff">Aa</div><div class="m"><b>--accent-dark</b>#3730A3 · hsl(244 55% 41%)<br>9.93:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#0EA5E9;color:#fff">Aa</div><div class="m"><b>--accent2</b>#0EA5E9 · hsl(199 89% 48%)<br>2.77:1 <span class="fail">fill only</span></div></div>
+    <div class="sw"><div class="c" style="background:#10B981;color:#fff">Aa</div><div class="m"><b>--success</b>#10B981 · hsl(160 84% 39%)<br>2.54:1 <span class="fail">fill only</span></div></div>
+    <div class="sw"><div class="c" style="background:#F59E0B;color:#fff">Aa</div><div class="m"><b>--warning</b>#F59E0B · hsl(38 92% 50%)<br>2.15:1 <span class="fail">fill only</span></div></div>
+    <div class="sw"><div class="c" style="background:#EF4444;color:#fff">Aa</div><div class="m"><b>--error</b>#EF4444 · hsl(0 84% 60%)<br>3.76:1 <span class="fail">AA large only</span></div></div>
+    <div class="sw"><div class="c" style="background:#3B82F6;color:#fff">Aa</div><div class="m"><b>--info</b>#3B82F6 · hsl(217 91% 60%)<br>3.68:1 <span class="fail">AA large only</span></div></div>
+    <div class="sw"><div class="c" style="background:#0A0F1E;color:#fff">Aa</div><div class="m"><b>--text-primary</b>#0A0F1E · hsl(225 50% 8%)<br>19.09:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#374151;color:#fff">Aa</div><div class="m"><b>--text-secondary</b>#374151 · hsl(217 19% 27%)<br>10.31:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#5B6472;color:#fff">Aa</div><div class="m"><b>--text-muted</b>#5B6472 · hsl(217 11% 40%)<br>5.98:1 (5.41 on --bg) <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#F0F4F8;color:#0A0F1E">Aa</div><div class="m"><b>--bg</b>#F0F4F8 · hsl(210 36% 96%)</div></div>
+    <div class="sw"><div class="c" style="background:#FFFFFF;color:#0A0F1E">Aa</div><div class="m"><b>--surface / --card / --sidebar-bg</b>#FFFFFF</div></div>
+    <div class="sw"><div class="c" style="background:#F8FAFC;color:#0A0F1E">Aa</div><div class="m"><b>--form-field</b>#F8FAFC · hsl(210 40% 98%)</div></div>
+    <div class="sw"><div class="c" style="background:#F1F5F9;color:#0A0F1E">Aa</div><div class="m"><b>--hover / --sidebar-hover / --border-light</b>#F1F5F9 · hsl(210 40% 96%)</div></div>
+    <div class="sw"><div class="c" style="background:#EEF2FF;color:#0A0F1E">Aa</div><div class="m"><b>--sidebar-active</b>#EEF2FF · hsl(226 100% 97%)</div></div>
+    <div class="sw"><div class="c" style="background:#E2E8F0;color:#0A0F1E">Aa</div><div class="m"><b>--border</b>#E2E8F0 · hsl(214 32% 91%)<br>1.23:1 (decorative)</div></div>
+  </div>
+  <h3>Dark theme (.dark)</h3>
+  <div class="grid" style="--s:#161B22">
+    <div class="sw"><div class="c" style="background:#818CF8;color:#0D1117">Aa</div><div class="m"><b>--accent</b>#818CF8 · hsl(234 89% 74%)<br>5.80:1 <span class="pass">AA</span> · white on it 2.98:1 <span class="fail">fail</span></div></div>
+    <div class="sw"><div class="c" style="background:#6366F1;color:#fff">Aa</div><div class="m"><b>--accent-hover</b>#6366F1 · hsl(239 84% 67%)<br>3.87:1 <span class="fail">AA large only</span></div></div>
+    <div class="sw"><div class="c" style="background:#A5B4FC;color:#0D1117">Aa</div><div class="m"><b>--accent-light</b>#A5B4FC · hsl(230 94% 82%)<br>8.68:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#4F46E5;color:#fff">Aa</div><div class="m"><b>--accent-dark</b>#4F46E5 · hsl(243 75% 59%)<br>2.75:1 <span class="fail">fill only</span></div></div>
+    <div class="sw"><div class="c" style="background:#38BDF8;color:#0D1117">Aa</div><div class="m"><b>--accent2</b>#38BDF8 · hsl(198 93% 60%)<br>8.07:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#3FB950;color:#0D1117">Aa</div><div class="m"><b>--success</b>#3FB950 · hsl(128 49% 49%)<br>6.81:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#D29922;color:#0D1117">Aa</div><div class="m"><b>--warning</b>#D29922 · hsl(41 72% 48%)<br>6.85:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#F85149;color:#0D1117">Aa</div><div class="m"><b>--error</b>#F85149 · hsl(3 93% 63%)<br>5.16:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#58A6FF;color:#0D1117">Aa</div><div class="m"><b>--info</b>#58A6FF · hsl(212 100% 67%)<br>6.85:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#E6EDF3;color:#0D1117">Aa</div><div class="m"><b>--text-primary</b>#E6EDF3 · hsl(208 35% 93%)<br>14.64:1 <span class="pass">AAA</span></div></div>
+    <div class="sw"><div class="c" style="background:#8B949E;color:#0D1117">Aa</div><div class="m"><b>--text-secondary</b>#8B949E · hsl(212 9% 58%)<br>5.62:1 (5.26 on --card) <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#848D97;color:#0D1117">Aa</div><div class="m"><b>--text-muted</b>#848D97 · hsl(212 8% 55%)<br>5.14:1 <span class="pass">AA</span></div></div>
+    <div class="sw"><div class="c" style="background:#0D1117;color:#E6EDF3">Aa</div><div class="m"><b>--bg</b>#0D1117 · hsl(216 28% 7%)</div></div>
+    <div class="sw"><div class="c" style="background:#161B22;color:#E6EDF3">Aa</div><div class="m"><b>--surface / --sidebar-bg</b>#161B22 · hsl(215 21% 11%)</div></div>
+    <div class="sw"><div class="c" style="background:#1C2128;color:#E6EDF3">Aa</div><div class="m"><b>--card / --form-field / --hover</b>#1C2128 · hsl(215 18% 13%)</div></div>
+    <div class="sw"><div class="c" style="background:#30363D;color:#E6EDF3">Aa</div><div class="m"><b>--border</b>#30363D · hsl(212 12% 21%)<br>1.42:1 (decorative)</div></div>
+    <div class="sw"><div class="c" style="background:#21262D;color:#E6EDF3">Aa</div><div class="m"><b>--border-light</b>#21262D · hsl(215 15% 15%)</div></div>
+  </div>
+  <h3>Tints (live — follow the theme toggle)</h3>
+  <div class="row">
+    <span class="badge" style="background:var(--accent-tint);color:var(--accent)">--accent-tint</span>
+    <span class="badge" style="background:var(--accent-tint-md);color:var(--accent)">--accent-tint-md</span>
+    <span class="badge" style="background:var(--accent2-tint);color:var(--text-primary)">--accent2-tint</span>
+    <span class="badge" style="background:var(--success-tint);color:var(--text-primary)">--success-tint</span>
+    <span class="badge" style="background:var(--warning-tint);color:var(--text-primary)">--warning-tint</span>
+    <span class="badge" style="background:var(--error-tint);color:var(--error)">--error-tint</span>
+    <span class="badge" style="background:var(--info-tint);color:var(--text-primary)">--info-tint</span>
+  </div>
+  <p class="note">JS access: <code>import { COLORS } from '@/lib/colors'</code> — <code>COLORS.primary</code> = <code>var(--accent)</code>, <code>COLORS.orange</code> = <code>var(--warning)</code>, <code>COLORS.purple</code> = #8B5CF6, <code>COLORS.teal</code> = #0EA5E9. Full map in section 23.</p>
+</section>
+
+<!-- 03 -->
+<section id="gradients">
+  <h2><span class="n">03</span>Gradients</h2>
+  <div class="grid">
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,var(--accent-fill) 0%,var(--accent-fill-hover) 100%)"></div><div class="m"><b>Primary button</b>135deg, --accent-fill → --accent-fill-hover<br>hover: solid --accent-fill-hover</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,var(--accent-fill-hover),var(--accent-fill))"></div><div class="m"><b>Toolbar action / active page</b>135deg, --accent-fill-hover → --accent-fill</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,var(--accent-fill),var(--accent-fill-hover))"></div><div class="m"><b>PageHeader action</b>135deg, --accent-fill → --accent-fill-hover</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);box-shadow:0 8px 32px rgba(79,70,229,.35)"></div><div class="m"><b>Dashboard hero</b>135deg #4F46E5 → #6366F1 → #818CF8<br>shadow 0 8px 32px rgba(79,70,229,.35)</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,#10B981 0%,#059669 100%)"></div><div class="m"><b>Success button</b>#047857 → #065F46 (hover #065F46 → #064E3B)<br>white 5.48–7.68:1</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(135deg,#EF4444 0%,#DC2626 100%)"></div><div class="m"><b>Danger button</b>#DC2626 → #B91C1C (hover #B91C1C → #991B1B)<br>white 4.83–6.47:1</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(to right,rgba(245,158,11,.06),var(--surface))"></div><div class="m"><b>Card header</b>to right, rgba(245,158,11,.06) → --surface</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(180deg,rgba(79,70,229,.25) 5%,rgba(79,70,229,.02) 95%)"></div><div class="m"><b>Area chart fill</b>#4F46E5 at 25% → 2% opacity</div></div>
+    <div class="sw"><div class="c" style="height:80px;background:linear-gradient(180deg,#4F46E5 0%,rgba(129,140,248,.8) 100%)"></div><div class="m"><b>Bar chart fill</b>#4F46E5 → #818CF8 @ 0.8</div></div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="type">
+  <h2><span class="n">04</span>Typography</h2>
+  <p class="lead">Four families. Sizes are Tailwind defaults plus a few arbitrary pixel sizes in the sidebar and 404 page.</p>
+  <table class="ref">
+    <tr><th>Family</th><th>Where</th><th>Weights</th><th>Source</th></tr>
+    <tr><td style="font-family:Inter;font-size:16px">Inter — The quick brown fox ₹1,25,000</td><td>Body, all app screens</td><td>100–900 variable</td><td>app/fonts/Inter-latin.woff2 (layout.tsx)</td></tr>
+    <tr><td style="font-family:Manrope;font-size:16px;font-weight:700">Manrope — The quick brown fox</td><td>Sidebar, login, 404 page</td><td>400 500 600 700 800</td><td>next/font/google (lib/fonts.ts)</td></tr>
+    <tr><td style="font-family:'JetBrains Mono';font-size:14px">JetBrains Mono — /loans/LN-0042</td><td>Code / URLs (404 page)</td><td>500</td><td>next/font/google</td></tr>
+    <tr><td style="font-family:'Noto Sans Gujarati',Arial,sans-serif;font-size:16px">Noto Sans Gujarati — લોન કરાર</td><td>Gujarati loan documents</td><td>400 600 700</td><td>next/font/google, stack <code>GU_FONT</code></td></tr>
+  </table>
+  <h3>Scale in use</h3>
+  <div class="demo">
+    <div style="font-family:Manrope;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.15">40 / 800 — 404 heading (desktop)</div>
+    <div style="font-size:20px;line-height:28px;font-weight:600;margin-top:8px">text-xl · 20/28 · 600 — Modal title (2xl)</div>
+    <div style="font-size:16px;line-height:24px;font-weight:600">text-base · 16/24 · 600 — Modal title</div>
+    <div style="font-family:Manrope;font-size:15px;font-weight:800">15px · 800 — Sidebar brand name</div>
+    <div style="font-size:14px;line-height:20px;font-weight:700">text-sm · 14/20 · 700 — Card title</div>
+    <div style="font-size:14px;line-height:20px">text-sm · 14/20 · 400 — Body, inputs, table cells</div>
+    <div style="font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)">text-xs · 12/16 · 600 — Field label</div>
+    <div style="font-size:12px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.025em;color:var(--text-secondary)">text-xs · 700 · uppercase tracking-wide — Table header</div>
+    <div style="font-family:Manrope;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9a98a8">11px · 700 · tracking 0.08em — Sidebar section</div>
+  </div>
+  <pre>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }</pre>
+</section>
+
+<!-- 05 -->
+<section id="buttons">
+  <h2><span class="n">05</span>Buttons &amp; Badges</h2>
+  <h3>&lt;Button&gt; — components/ui/Button.tsx</h3>
+  <div class="demo">
+    <div class="row">
+      <button class="btn md primary">Primary</button>
+      <button class="btn md success">Success</button>
+      <button class="btn md danger">Danger</button>
+      <button class="btn md outline">Outline</button>
+      <button class="btn md ghost">Ghost</button>
+      <button class="btn md primary" disabled><span class="spin"></span>Loading</button>
+      <button class="btn md primary" disabled>Disabled</button>
+    </div>
+    <div class="row">
+      <button class="btn sm primary">Small</button><button class="btn md primary">Medium</button><button class="btn lg primary">Large</button>
+    </div>
+  </div>
+  <pre>&lt;Button variant="primary | success | danger | outline | ghost" size="sm | md | lg" loading&gt;Save&lt;/Button&gt;
+base: inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300
+      disabled:opacity-50 disabled:cursor-not-allowed      hover: scale(1.02)
+sm: px-3 py-1.5 text-xs · md: px-4 py-2 text-sm · lg: px-5 py-2.5 text-sm</pre>
+  <h3>Settings buttons — components/settings/ui.tsx</h3>
+  <div class="demo"><div class="row"><button class="btn-settings">primaryBtnCls</button><button class="btn-settings2">secondaryBtnCls</button><button class="btn-toolbar">+ Add Customer</button></div></div>
+  <pre>primaryBtnCls   = h-10 px-5 rounded-lg bg-[var(--accent-fill)] text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]
+secondaryBtnCls = h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50
+DataTableToolbar primary action = h-10 px-4 rounded-xl text-white [background:linear-gradient(135deg,var(--accent-fill-hover),var(--accent-fill))]</pre>
+  <h3>&lt;Badge status&gt; — components/ui/Badge.tsx</h3>
+  <div class="demo"><div class="row" id="badges"></div></div>
+  <pre>&lt;Badge status="OVERDUE" /&gt;
+inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap + 6px status dot</pre>
+  <p class="note">Count pill (table selection, filter count): <span class="pill-count">3 selected</span> <code>px-2.5 py-1 rounded-full [background:var(--accent-tint)] [color:var(--accent)]</code></p>
+</section>
+
+<!-- 06 -->
+<section id="forms">
+  <h2><span class="n">06</span>Form Controls</h2>
+  <div class="demo">
+    <div class="row" style="align-items:flex-start;gap:20px">
+      <div class="field"><label for="f1">Customer name<span class="req">*</span></label><input id="f1" class="input" placeholder="Full name"></div>
+      <div class="field"><label for="f2">Focused</label><input id="f2" class="input focus" value="Ramesh Patel"></div>
+      <div class="field"><label for="f3">Mobile<span class="req">*</span></label><input id="f3" class="input err" value="98765" aria-invalid="true" aria-describedby="f3e"><p id="f3e" class="errmsg" role="alert">Enter a 10-digit mobile number</p></div>
+    </div>
+    <div class="row" style="align-items:flex-start;gap:20px;margin-top:16px">
+      <div class="field select"><label>Loan type (Select)</label><div style="position:relative"><button type="button" class="input" aria-haspopup="listbox" aria-expanded="true" style="border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint),0 1px 2px rgba(0,0,0,.04)">Personal</button><span class="mi chev">expand_more</span></div>
+        <div class="listbox" role="listbox"><div class="ph">Select…</div><div class="on">Personal <span class="mi" style="font-size:14px;width:14px;height:14px">check</span></div><div class="f">Business</div><div>Gold</div></div></div>
+      <div class="field"><label for="f4">Remarks (Textarea)</label><textarea id="f4" class="input" rows="3" placeholder="Notes"></textarea></div>
+      <div class="field"><label>Toggle &amp; checkbox</label>
+        <div class="row"><button class="toggle" role="switch" aria-checked="true" aria-label="SMS on" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"><span></span></button>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="Email off" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"><span></span></button>
+        <input type="checkbox" class="chk" checked aria-label="Selected"></div></div>
+    </div>
+    <div class="row" style="margin-top:16px"><div class="search"><span class="mi">search</span><input class="input" placeholder="Search records..."></div></div>
+  </div>
+  <pre>&lt;Input label="Mobile" required error="…" icon={&lt;Phone/&gt;} /&gt;   &lt;Select label options placeholder /&gt;   &lt;Textarea label rows={3} /&gt;
+input:  h-11 px-4 text-sm rounded-xl [background:var(--form-field)] border 1.5px var(--border)  shadow 0 1px 2px rgba(0,0,0,.04)
+focus:  border var(--accent) + 0 0 0 3px var(--accent-tint)        error: border var(--error), &lt;p role="alert" class="text-xs"&gt;
+label:  text-xs font-semibold [color:var(--text-secondary)], required * in var(--error)  (Textarea uses COLORS.orange)
+Select dropdown: portal listbox, radius 14px, 0 16px 48px rgba(0,0,0,.18), item py-2.5 px-3.5, selected = --accent-tint
+settings inputCls: h-10 px-3 rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--accent-tint-md)]
+Toggle: role="switch" w-11 h-6 rounded-full, on bg-[var(--accent)], off bg-slate-300</pre>
+  <p class="note">Other field components (not rebuilt here): DatePicker, AadhaarField, PhoneVerifyField, PhotoCapture, MasterSuggestions, auth/CodeInput.</p>
+</section>
+
+<!-- 07 -->
+<section id="cards">
+  <h2><span class="n">07</span>Cards / Radius / Elevation</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card" style="width:340px"><div class="card-h"><h4><i></i>Card with title</h4><span class="note">action</span></div><div class="card-b">Body padding p-6. Hover lifts 4px and grows shadow.</div></div>
+    <div class="glass-card" style="width:300px"><b>.glass-card</b><p class="note" style="margin:6px 0 0">rgba(255,255,255,.7), blur(16px) saturate(180%), radius 16px, --shadow-md</p></div>
+  </div>
+  <pre>&lt;Card title="Recent loans" icon={…} action={…}&gt;…&lt;/Card&gt;
+bg-white dark:bg-[var(--card)] rounded-2xl border border-gray-100 dark:border-[var(--border)]
+shadow 0 4px 16px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.06)   hover:shadow-xl hover:-translate-y-1 duration-300
+header: px-6 py-4, 4×20 accent bar in --warning</pre>
+  <h3>Radius</h3>
+  <div class="grid">
+    <div><div class="rad" style="border-radius:4px">4px · rounded</div><p class="note">Close icon buttons</p></div>
+    <div><div class="rad" style="border-radius:8px">8px · rounded-lg</div><p class="note">Settings controls, pagination, menus</p></div>
+    <div><div class="rad" style="border-radius:10px">10px</div><p class="note">Sidebar items, logo tile, chart tooltip</p></div>
+    <div><div class="rad" style="border-radius:12px">12px · rounded-xl</div><p class="note">Buttons, inputs, modal, toolbar</p></div>
+    <div><div class="rad" style="border-radius:14px">14px</div><p class="note">Select dropdown, rail fly-out</p></div>
+    <div><div class="rad" style="border-radius:16px">16px · rounded-2xl</div><p class="note">Cards, tables, filter panel, photo</p></div>
+    <div><div class="rad" style="border-radius:9999px">rounded-full</div><p class="note">Badges, avatars, toggles</p></div>
+  </div>
+  <h3>Elevation</h3>
+  <div class="grid">
+    <div class="elev" style="box-shadow:var(--shadow-sm)">--shadow-sm</div>
+    <div class="elev" style="box-shadow:var(--shadow-md)">--shadow-md</div>
+    <div class="elev" style="box-shadow:var(--shadow-lg)">--shadow-lg</div>
+    <div class="elev" style="box-shadow:var(--shadow-sidebar)">--shadow-sidebar</div>
+    <div class="elev" style="box-shadow:0 16px 48px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.1)">Select dropdown</div>
+    <div class="elev" style="box-shadow:0 20px 60px rgba(70,44,125,.18)">Filter panel</div>
+  </div>
+  <p class="note">In dark mode <code>.shadow-lg</code> → <code>var(--shadow-lg)</code> and <code>.shadow-xl</code> → <code>0 20px 40px rgba(0,0,0,.5)</code> (globals.css overrides).</p>
+</section>
+
+<!-- 08 -->
+<section id="tables">
+  <h2><span class="n">08</span>Tables</h2>
+  <div class="row" style="justify-content:flex-end"><div class="density"><b>Compact</b><b class="on">Normal</b><b>Comfortable</b></div></div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th style="width:40px"><input type="checkbox" class="chk" aria-label="Select all"></th><th>Loan ID ↕</th><th>Customer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td><input type="checkbox" class="chk" aria-label="Select row"></td><td>LN-1042</td><td>Ramesh Patel</td><td>₹1,25,000</td><td><span class="badge b-ACTIVE"><i style="background:#06b6d4"></i>Active</span></td><td><span style="color:#6366f1;font-size:12px;font-weight:600">View</span></td></tr>
+        <tr class="sel"><td><input type="checkbox" class="chk" checked aria-label="Select row"></td><td>LN-1043</td><td>Sunita Shah</td><td>₹80,000</td><td><span class="badge b-OVERDUE"><i style="background:#ef4444"></i>Overdue</span></td><td><span style="color:#6366f1;font-size:12px;font-weight:600">View</span></td></tr>
+        <tr><td><input type="checkbox" class="chk" aria-label="Select row"></td><td>LN-1044</td><td>Kiran Desai</td><td>₹2,00,000</td><td><span class="badge b-DISBURSED"><i style="background:#462C7D"></i>Disbursed</span></td><td><span style="color:#6366f1;font-size:12px;font-weight:600">View</span></td></tr>
+        <tr><td><input type="checkbox" class="chk" aria-label="Select row"></td><td>LN-1045</td><td>Asha Mehta</td><td>₹50,000</td><td><span class="badge b-COMPLETED"><i style="background:#10b981"></i>Completed</span></td><td><span style="color:#6366f1;font-size:12px;font-weight:600">View</span></td></tr>
+      </tbody>
+    </table>
+    <div class="foot"><span style="font-weight:500">Showing 1–4 of 48</span><span><button class="pg">‹</button><button class="pg on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">›</button></span></div>
+  </div>
+  <pre>&lt;StandardTable data columns={[{ key, header, accessor, sortable, width }]} pageSize={10} loading selectedIds onSelectChange rowId /&gt;
+wrapper: rounded-2xl overflow-hidden shadow-sm border [background:var(--card)]
+thead: [background:var(--hover)] · th text-xs font-bold uppercase tracking-wide [color:var(--text-secondary)]
+rows: zebra var(--hover) on odd index, selected var(--accent-tint), 1px var(--border) dividers
+density cells: compact px-3 py-1.5 · normal px-4 py-3 · comfortable px-4 py-4
+toolbar: &lt;DataTableToolbar&gt; search h-10 rounded-xl, Filters button, Refresh, ExportMenu, primary action · &lt;RowActions&gt; view/edit/⋮</pre>
+</section>
+
+<!-- 09 -->
+<section id="alerts">
+  <h2><span class="n">09</span>Alerts (Toasts)</h2>
+  <p class="lead">Feedback is toast-only (<code>useToast()</code> → ToastProvider → ToastItem). Types: success, error, warning, info, loading. 4 s default, pauses on hover, slides in with <code>toastSlideIn</code>.</p>
+  <div class="row" style="align-items:flex-start">
+    <div class="toast" role="status"><span class="ti mi fill" style="color:#22c55e">check_circle</span><div><p class="tt">Loan approved</p><p class="td">LN-1042 moved to disbursement.</p></div><span class="tx">×</span><div class="tp"><i></i></div></div>
+    <div class="toast" role="status"><span class="ti mi fill" style="color:#ef4444">report</span><div><p class="tt">Payment failed</p><p class="td">Try again in a minute.</p></div><span class="tx">×</span></div>
+    <div class="toast" role="status"><span class="ti mi" style="color:#f59e0b">warning</span><div><p class="tt">EMI due today</p><p class="td">12 customers.</p></div><span class="tx">×</span></div>
+    <div class="toast" role="status"><span class="ti mi" style="color:#3b82f6">help</span><div><p class="tt">Info</p><p class="td">Exports run in the background.</p></div><span class="tx">×</span></div>
+  </div>
+  <pre>toast.success('Loan approved', { description })   // ToastItem: p-4 bg-white dark:bg-slate-800 rounded-lg shadow-lg border-slate-100
+icons (lucide): CheckCircle2 text-green-500 · AlertCircle text-red-500 · AlertTriangle text-amber-500 · Info / Loader2 text-blue-500
+progress bar: h-1 [background:var(--accent)]</pre>
+  <h3>Toast tokens (defined in globals.css, not yet used by ToastItem)</h3>
+  <div class="row">
+    <div class="alert-tok" style="background:var(--toast-success-bg);border-color:var(--toast-success-border);color:var(--toast-success-text)"><span class="mi fill" style="color:var(--toast-success-icon)">check_circle</span>--toast-success-*</div>
+    <div class="alert-tok" style="background:var(--toast-error-bg);border-color:var(--toast-error-border);color:var(--toast-error-text)"><span class="mi fill" style="color:var(--toast-error-icon)">report</span>--toast-error-*</div>
+    <div class="alert-tok" style="background:var(--toast-warning-bg);border-color:var(--toast-warning-border);color:var(--toast-warning-text)"><span class="mi fill" style="color:var(--toast-warning-icon)">warning</span>--toast-warning-*</div>
+    <div class="alert-tok" style="background:var(--toast-info-bg);border-color:var(--toast-info-border);color:var(--toast-info-text)"><span class="mi fill" style="color:var(--toast-info-icon)">help</span>--toast-info-*</div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="avatars">
+  <h2><span class="n">10</span>Avatars</h2>
+  <div class="row">
+    <div class="avatar" style="width:36px;height:36px">RP</div>
+    <div class="avatar" style="width:40px;height:40px">SS</div>
+    <div class="photo-fallback" style="width:64px;height:64px;font-size:21px">K</div>
+    <div class="photo-fallback" style="width:96px;height:96px;font-size:32px">A</div>
+    <div class="photo" style="width:96px;height:96px;background:repeating-linear-gradient(45deg,var(--hover),var(--hover) 8px,var(--border) 8px,var(--border) 16px)" aria-label="Photo placeholder"></div>
+  </div>
+  <pre>User initials (Sidebar): w-9 h-9 rounded-full bg-[#4f46e5] text-white font-bold text-[13px]  (rail: w-10 h-10)
+&lt;PersonPhoto url storageKey name size={96} /&gt;  photo: rounded-2xl object-cover border-2 [border-color:var(--accent)]
+                                               fallback: rounded-2xl [background:var(--accent-tint)] [color:var(--accent)], initial at size/3</pre>
+</section>
+
+<!-- 11 -->
+<section id="icons">
+  <h2><span class="n">11</span>Icons</h2>
+  <p class="lead">Two sets. <b>Material Symbols Rounded</b> (self-hosted subset — only these names render) for navigation and the 404 page via <code>&lt;MaterialIcon name size fill /&gt;</code>. <b>lucide-react</b> for in-page controls (inputs, tables, modals, toasts, dashboard).</p>
+  <div class="icons" id="mIcons"></div>
+  <pre>&lt;MaterialIcon name="payments" size={20} fill /&gt;
+font-variation-settings: 'FILL' 0|1, 'wght' 400, 'GRAD' 0, 'opsz' clamp(20, size, 24)
+A new name must be added to the subset (lib/fonts.ts) or it shows as text.</pre>
+  <p class="note">Lucide icons used in components/ui: Calendar, ChevronDown, ChevronUp, ChevronsUpDown, ChevronLeft/Right, ChevronsLeft/Right, Check, X, Eye, Pencil, MoreVertical, Search, RefreshCw, Plus, SlidersHorizontal, Rows3, AlignJustify, LayoutList, Moon, Sun, CheckCircle2, AlertCircle, AlertTriangle, Info, Loader2. Sizes 12–18px; default stroke 2. (Lucide glyphs are not drawn here: the page loads no scripts or icon packages.)</p>
+</section>
+
+<!-- 12 -->
+<section id="charts">
+  <h2><span class="n">12</span>Charts</h2>
+  <p class="lead">Recharts (dashboard and EMI calculator). Grid <code>strokeDasharray="3 3"</code> in <code>var(--border)</code>, no vertical lines, axis ticks 11px <code>var(--text-muted)</code>, no axis/tick lines.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+    <div class="chart"><b style="font-size:13px">Area — loans per month</b>
+      <svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Area chart sample">
+        <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stop-color="#4F46E5" stop-opacity=".25"/><stop offset="95%" stop-color="#4F46E5" stop-opacity=".02"/></linearGradient>
+        <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#818CF8" stop-opacity=".8"/></linearGradient></defs>
+        <g stroke="var(--border)" stroke-dasharray="3 3"><line x1="10" x2="290" y1="20" y2="20"/><line x1="10" x2="290" y1="60" y2="60"/><line x1="10" x2="290" y1="100" y2="100"/></g>
+        <path d="M10 100 L66 80 L122 88 L178 50 L234 60 L290 30 L290 130 L10 130Z" fill="url(#ag)"/>
+        <path d="M10 100 L66 80 L122 88 L178 50 L234 60 L290 30" fill="none" stroke="#4F46E5" stroke-width="2.5"/>
+        <g fill="#4F46E5" stroke="#fff" stroke-width="2"><circle cx="10" cy="100" r="3.5"/><circle cx="66" cy="80" r="3.5"/><circle cx="122" cy="88" r="3.5"/><circle cx="178" cy="50" r="3.5"/><circle cx="234" cy="60" r="3.5"/><circle cx="290" cy="30" r="3.5"/></g>
+        <text x="10" y="146">Jul</text><text x="122" y="146">Sep</text><text x="270" y="146">Dec</text>
+      </svg></div>
+    <div class="chart"><b style="font-size:13px">Bar — disbursed</b>
+      <svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Bar chart sample">
+        <g stroke="var(--border)" stroke-dasharray="3 3"><line x1="10" x2="290" y1="20" y2="20"/><line x1="10" x2="290" y1="60" y2="60"/><line x1="10" x2="290" y1="100" y2="100"/></g>
+        <g fill="url(#bg2)"><path d="M24 130V78a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v52z"/><path d="M70 130V58a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v72z"/><path d="M116 130V88a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v42z"/><path d="M162 130V40a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v90z"/><path d="M208 130V62a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v68z"/><path d="M254 130V30a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v100z"/></g>
+        <text x="28" y="146">Jul</text><text x="166" y="146">Oct</text><text x="258" y="146">Dec</text>
+      </svg></div>
+    <div class="chart"><b style="font-size:13px">Donut — pipeline</b>
+      <svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Donut chart sample">
+        <g transform="translate(80 75)" fill="none" stroke-width="27">
+          <circle r="58.5" stroke="#F59E0B" stroke-dasharray="90 278" transform="rotate(-90)"/>
+          <circle r="58.5" stroke="#10B981" stroke-dasharray="110 258" transform="rotate(4)"/>
+          <circle r="58.5" stroke="#4F46E5" stroke-dasharray="150 218" transform="rotate(115)"/>
+        </g>
+        <g font-size="11"><rect x="170" y="40" width="10" height="10" rx="2" fill="#F59E0B"/><text x="186" y="49">Pending Review</text><rect x="170" y="64" width="10" height="10" rx="2" fill="#10B981"/><text x="186" y="73">Approved</text><rect x="170" y="88" width="10" height="10" rx="2" fill="#4F46E5"/><text x="186" y="97">Disbursed</text></g>
+      </svg></div>
+  </div>
+  <table class="ref">
+    <tr><th>Series</th><th>Colour</th><th>Source</th></tr>
+    <tr><td>COLORS.chart.personal / business / home / auto</td><td><span class="chip" style="background:#4F46E5"></span>#4F46E5 <span class="chip" style="background:#0EA5E9"></span>#0EA5E9 <span class="chip" style="background:#10B981"></span>#10B981 <span class="chip" style="background:#F59E0B"></span>#F59E0B</td><td>lib/colors.ts</td></tr>
+    <tr><td>Pipeline donut: Pending / Approved / Disbursed</td><td><span class="chip" style="background:#F59E0B"></span>#F59E0B <span class="chip" style="background:#10B981"></span>#10B981 <span class="chip" style="background:#4F46E5"></span>#4F46E5</td><td>dashboard/page.tsx (innerRadius 45, outer 72, padAngle 3)</td></tr>
+    <tr><td>KPI tile icon / tile bg</td><td><span class="chip" style="background:#4F46E5"></span>#4F46E5/#EEF2FF · <span class="chip" style="background:#0EA5E9"></span>#0EA5E9/#E0F2FE · <span class="chip" style="background:#8B5CF6"></span>#8B5CF6/#EDE9FE · <span class="chip" style="background:#10B981"></span>#10B981/#D1FAE5 · <span class="chip" style="background:#F59E0B"></span>#F59E0B/#FEF3C7</td><td>dashboard/page.tsx</td></tr>
+    <tr><td>EMI calculator: principal / interest</td><td><span class="chip" style="background:#462C7D"></span>#462C7D <span class="chip" style="background:#831C91"></span>#831C91</td><td>tools/emi-calculator/page.tsx</td></tr>
+  </table>
+  <p>Tooltip: <span class="charttip"><b>Oct</b><br>Loans: 42</span> <code>background var(--surface); border 1px solid var(--border); border-radius 10px</code></p>
+</section>
+
+<!-- 13 -->
+<section id="layout">
+  <h2><span class="n">13</span>Layout &amp; Spacing</h2>
+  <p class="lead">Tailwind v4 default spacing (1 unit = 0.25rem = 4px). No custom spacing scale.</p>
+  <table class="ref">
+    <tr><th>Element</th><th>Value</th></tr>
+    <tr><td>Breakpoints</td><td>sm 640 (grid collapse helpers) · md 768 (drawer → rail) · 1200 (rail → full sidebar, custom <code>min-[1200px]</code>)</td></tr>
+    <tr><td>Sidebar</td><td>272px full · 76px rail · 312px (max 85vw) mobile drawer · header 72px (60px mobile)</td></tr>
+    <tr><td>Topbar</td><td>sticky, h-[60px] md:h-16, px-4 sm:px-6, blur(20px) over <code>--topbar-bg</code></td></tr>
+    <tr><td>Card</td><td>header px-6 py-4 · body p-6</td></tr>
+    <tr><td>Modal</td><td>header px-6 py-4 (py-5 for 2xl) · body p-6 · footer px-6 py-4 gap-3 · widths sm 384, md 512, lg 672, xl 720, 2xl 900px · max-h 90dvh</td></tr>
+    <tr><td>Form</td><td>label→field gap-1.5 (6px) · field height 44px (h-11), 40px in settings/toolbars</td></tr>
+    <tr><td>Page header</td><td>mb-6 · toolbar mb-5 gap-2 · dashboard stacks <code>space-y-6</code></td></tr>
+    <tr><td>Touch targets</td><td>mobile nav items h-11 (44px), icon buttons w-11 h-11</td></tr>
+    <tr><td>Helpers</td><td><code>.table-responsive</code> (overflow-x auto) · <code>.responsive-grid-2/3/4</code> (≤640px: 1/1/2 cols) · <code>.dashboard-scroll</code> (5px accent scrollbar)</td></tr>
+  </table>
+  <div class="demo"><div class="row" style="align-items:flex-end">
+    <div style="width:4px;height:4px;background:var(--accent)"></div><span class="note">1</span>
+    <div style="width:8px;height:8px;background:var(--accent)"></div><span class="note">2</span>
+    <div style="width:12px;height:12px;background:var(--accent)"></div><span class="note">3</span>
+    <div style="width:16px;height:16px;background:var(--accent)"></div><span class="note">4</span>
+    <div style="width:20px;height:20px;background:var(--accent)"></div><span class="note">5</span>
+    <div style="width:24px;height:24px;background:var(--accent)"></div><span class="note">6</span>
+    <div style="width:32px;height:32px;background:var(--accent)"></div><span class="note">8</span>
+    <div style="width:44px;height:44px;background:var(--accent)"></div><span class="note">11</span>
+  </div></div>
+</section>
+
+<!-- 14 -->
+<section id="motion">
+  <h2><span class="n">14</span>Motion</h2>
+  <p class="lead">All motion is cut to 0.01ms under <code>prefers-reduced-motion: reduce</code> (globals.css), and Sidebar uses Framer Motion's <code>useReducedMotion</code>.</p>
+  <div class="grid">
+    <div><div class="motion-box"><div class="ball animate-float"></div></div><p class="note"><code>.animate-float</code> 5s ease-in-out infinite, ±8px</p></div>
+    <div><div class="motion-box"><div class="ball animate-blob" style="opacity:.6"></div></div><p class="note"><code>.animate-blob</code> 7s infinite</p></div>
+    <div><div class="motion-box animate-shimmer" style="background-color:var(--surface)"></div><p class="note"><code>.animate-shimmer</code> 2s infinite, 800px sweep</p></div>
+    <div><div class="motion-box"><div class="toast" style="max-width:200px;padding:10px;animation-iteration-count:infinite;animation-duration:2s">toastSlideIn</div></div><p class="note"><code>.animate-toast-slide-in</code> 0.3s cubic-bezier(.16,1,.3,1)</p></div>
+    <div><div class="motion-box"><div style="width:80%;height:4px;background:var(--accent)" class="animate-toast-progress"></div></div><p class="note"><code>.animate-toast-progress</code> 4s linear</p></div>
+    <div><div class="motion-box"><div class="ball" style="animation:slideInRight .6s ease infinite alternate"></div></div><p class="note"><code>@keyframes slideInRight</code> (defined, no utility class)</p></div>
+  </div>
+  <table class="ref">
+    <tr><th>Use</th><th>Duration</th><th>Easing</th></tr>
+    <tr><td>Button hover (gradient, scale 1.02), Card hover lift</td><td>300ms</td><td>Tailwind default cubic-bezier(.4,0,.2,1)</td></tr>
+    <tr><td>Theme switch (body bg/colour)</td><td>300ms</td><td>ease</td></tr>
+    <tr><td>Select open / chevron</td><td>150ms / 200ms</td><td>ease</td></tr>
+    <tr><td>Sidebar active highlight (layoutId), collapse</td><td>250ms</td><td><code>EASE = [0.2, 0.8, 0.2, 1]</code></td></tr>
+    <tr><td>Sidebar group expand</td><td>220ms</td><td>cubic-bezier(.2,.8,.2,1)</td></tr>
+    <tr><td>Sidebar labels fade</td><td>120ms (130ms delay on expand)</td><td>—</td></tr>
+    <tr><td>Mobile drawer in / out</td><td>280ms / 220ms</td><td><code>DRAWER_EASE = [0.32, 0.72, 0, 1]</code></td></tr>
+    <tr><td>Toast close</td><td>300ms</td><td>opacity 0, scale .95, translateX 2rem</td></tr>
+    <tr><td>Top loader</td><td>speed 200, crawlSpeed 200</td><td>ease</td></tr>
+    <tr><td>Table skeleton shimmer</td><td>1.4s infinite</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- 15 -->
+<section id="status">
+  <h2><span class="n">15</span>Status colors</h2>
+  <p class="lead">Loan / application lifecycle from <code>STATUS_CFG</code> in Badge.tsx. Light uses Tailwind <code>*-50/80</code> bg + <code>*-700</code> text; dark uses <code>*-900/20</code> bg + <code>*-300</code> text.</p>
+  <table class="ref" id="statusTable"><tr><th>Key</th><th>Badge</th><th>Dot</th><th>Light text / bg</th><th>Dark text / bg</th></tr></table>
+  <p class="note">Unknown status falls back to the DRAFT style with the raw value as label.</p>
+</section>
+
+<!-- 16 -->
+<section id="progress">
+  <h2><span class="n">16</span>Progress</h2>
+  <h3>Top route loader — TopLoader.tsx (nextjs-toploader)</h3>
+  <div class="demo" style="padding:0;overflow:hidden"><div class="toploader"></div><div style="padding:14px" class="note">color #4F46E5 · height 3 · shadow 0 0 10px #4F46E5, 0 0 5px #6366F1 · no spinner · z-index 1600</div></div>
+  <h3>Wizard stepper — PageHeader.tsx</h3>
+  <div class="demo"><div class="stepper">
+    <span class="dot" style="background:var(--success);color:#fff">✓</span><span class="lbl" style="color:var(--success)">Personal</span><span class="bar" style="background:var(--success)"></span>
+    <span class="dot" style="background:var(--success);color:#fff">✓</span><span class="lbl" style="color:var(--success)">Address</span><span class="bar" style="background:var(--success)"></span>
+    <span class="dot" style="background:var(--accent-fill);color:#fff">3</span><span class="lbl" style="color:var(--accent);font-weight:700">Income</span><span class="bar" style="background:var(--border)"></span>
+    <span class="dot" style="background:var(--border);color:var(--text-secondary)">4</span><span class="lbl" style="color:var(--text-secondary)">Documents</span>
+  </div></div>
+  <pre>dot: w-6 h-6 rounded-full text-xs font-bold — done var(--success) · active var(--accent-fill) · todo var(--border)
+connector: h-px w-4 mx-1, var(--success) when done</pre>
+  <h3>Toast timer bar</h3>
+  <p class="note">h-1 bar at the toast's foot, track <code>bg-slate-100 dark:bg-slate-700</code>, fill <code>var(--accent)</code>.</p>
+</section>
+
+<!-- 17 -->
+<section id="tabs">
+  <h2><span class="n">17</span>Tabs</h2>
+  <div class="demo" style="padding:0"><div class="tabs" role="tablist" id="tabsDemo">
+    <button role="tab" aria-selected="true"><span class="num">1</span>Customer</button>
+    <button role="tab" aria-selected="false"><span class="num">2</span>Guarantor</button>
+    <button role="tab" aria-selected="false"><span class="num">3</span>Documents<span class="cnt">4</span></button>
+    <button role="tab" aria-selected="false"><span class="num">4</span>Loans<span class="cnt">2</span></button>
+  </div><div style="padding:16px" class="note">Click a tab.</div></div>
+  <pre>&lt;TabBar tabs={['Customer','Guarantor',…]} active={i} counts={[…]} onSelect={setI} /&gt;
+button: px-5 py-3 text-sm font-medium · active: color/border-bottom 2px var(--accent), bg var(--accent-tint)
+number: text-[11px] font-bold opacity-70 · count: text-[10px] px-1.5 py-0.5 rounded-full var(--hover)</pre>
+</section>
+
+<!-- 18 -->
+<section id="overlays">
+  <h2><span class="n">18</span>Overlays</h2>
+  <h3>Modal / ConfirmDialog</h3>
+  <div class="backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mh"><h4 id="mt">Reject application?</h4><span class="mi" style="color:var(--text-muted)">close</span></div>
+    <div class="mb">The customer will be notified by SMS. This cannot be undone.</div>
+    <div class="mf"><button class="btn md outline">Cancel</button><button class="btn md danger">Reject</button></div>
+  </div></div>
+  <pre>&lt;Modal open onClose title subtitle size="sm|md|lg|xl|2xl" tabs footer fullScreenMobile bare&gt;
+&lt;ConfirmDialog open title message confirmText isDanger loading onConfirm onCancel /&gt;   (size sm, outline + primary/danger)
+backdrop bg-black/50 dark:bg-black/70 · panel rounded-xl shadow-xl [background:var(--surface)] border var(--border)
+focus trap, Esc closes, focus returns to opener</pre>
+  <h3>Drawer, tooltip, menus</h3>
+  <div class="row" style="align-items:flex-start">
+    <div class="drawer-demo" style="width:340px"><div class="panel"><div class="sb" style="border:0;padding:0;width:auto;background:none"><div class="sec">Management</div><div class="it on">Customers</div><div class="it">Loans</div><div class="it">EMI Collection</div></div></div></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <span class="tip">Dashboard</span>
+      <div class="menu" role="menu"><div role="menuitem"><span class="mi" style="font-size:16px">content_copy</span>Duplicate</div><div role="menuitem"><span class="mi" style="font-size:16px">history</span>History</div><div role="menuitem" class="danger"><span class="mi" style="font-size:16px">close</span>Cancel loan</div></div>
+    </div>
+    <div class="filterpanel"><div class="fh"><b>Filters</b><span class="badge" style="background:var(--error-tint);color:var(--error);border-radius:8px;font-weight:600">× Clear all</span></div><div style="padding:16px" class="note">Filter fields go here (space-y-4)</div></div>
+  </div>
+  <pre>Mobile drawer (Sidebar): backdrop rgba(22,21,31,.4), panel w-[312px] max-w-[85vw], shadow 12px 0 32px -12px rgba(22,21,31,.3)
+Rail tooltip: px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#16151f] text-white shadow 0 8px 20px -8px rgba(22,21,31,.5)
+RowActions menu: w-220 rounded-xl border py-1.5 shadow-lg, items h-36 text-xs, danger = var(--error)
+Filter panel: w-72 rounded-2xl, shadow 0 20px 60px rgba(70,44,125,.18)
+Also: AssistantDrawer, NotificationMenu, AdminProfileMenu, GlobalSearch, ExportMenu (not rebuilt here)</pre>
+</section>
+
+<!-- 19 -->
+<section id="loading">
+  <h2><span class="n">19</span>Loading states</h2>
+  <div class="row" style="align-items:center">
+    <button class="btn md primary" disabled><span class="spin"></span>Saving</button>
+    <span class="spin" style="color:var(--text-secondary);width:16px;height:16px"></span><span class="note">← <code>animate-spin</code> (1s linear infinite), as on RefreshCw / Loader2</span>
+  </div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    <tr><td><div class="skel" style="width:72%"></div></td><td><div class="skel" style="width:58%"></div></td><td><div class="skel" style="width:80px"></div></td></tr>
+    <tr><td><div class="skel" style="width:61%"></div></td><td><div class="skel" style="width:84%"></div></td><td><div class="skel" style="width:80px"></div></td></tr>
+    <tr><td><div class="skel" style="width:88%"></div></td><td><div class="skel" style="width:67%"></div></td><td><div class="skel" style="width:80px"></div></td></tr>
+  </tbody></table></div>
+  <pre>Button loading: w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin
+Table skeleton (StandardTable loading): h-4 rounded-md, gradient var(--hover) 25% / var(--border) 50% / var(--hover) 75%, 200% size, shimmer 1.4s
+Toast type "loading": Loader2 animate-spin text-blue-500, no auto-dismiss
+Route change: TopLoader (section 16)</pre>
+</section>
+
+<!-- 20 -->
+<section id="empty">
+  <h2><span class="n">20</span>Empty states</h2>
+  <h3>Table — no rows</h3>
+  <div class="tbl"><table><thead><tr><th>Loan ID</th><th>Customer</th><th>Status</th></tr></thead><tbody><tr><td colspan="3" style="padding:64px 16px;text-align:center;color:var(--text-secondary);border:0">No records found</td></tr></tbody></table>
+    <div class="foot"><span style="font-weight:500">No records</span></div></div>
+  <h3>Sidebar search — no match</h3>
+  <p role="status" style="padding:24px 10px;text-align:center;font-size:14px;color:var(--sb-secondary);font-family:Manrope,sans-serif">No menu items match “xyz”</p>
+  <h3>404 — NotFoundView.tsx</h3>
+  <div class="demo" style="text-align:center;font-family:Manrope,sans-serif">
+    <p aria-hidden="true" style="margin:0;font-weight:800;font-size:112px;line-height:.85;letter-spacing:-.04em;color:#eef0ff;-webkit-text-stroke:2px #c7c9fb" class="nf404">404</p>
+    <span style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;border-radius:9999px;padding:6px 12px;font-size:12px;font-weight:700;border:1px solid var(--sb-line);color:var(--sb-secondary)"><i style="width:8px;height:8px;border-radius:9999px;background:#f59e0b"></i>Error 404 · Page not found</span>
+    <h4 style="margin:20px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em">We can't find that page</h4>
+    <p style="color:var(--sb-secondary);font-size:15px;max-width:480px;margin:12px auto">The link may be out of date, or the page was moved or removed. Your data is safe. Nothing was changed.</p>
+    <span style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:12px;background:#4f46e5;color:#fff;font-weight:700;box-shadow:0 8px 20px -8px rgba(79,70,229,.6)"><span class="mi">space_dashboard</span>Go to Dashboard</span>
+  </div>
+</section>
+
+<!-- 21 -->
+<section id="nav">
+  <h2><span class="n">21</span>Navigation</h2>
+  <p class="lead">Sidebar.tsx uses its own hard-coded palette (Manrope), not the CSS variables. Topbar.tsx uses the variables.</p>
+  <div class="row" style="align-items:flex-start">
+    <div class="sb">
+      <div class="srch"><span class="mi">search</span>Search menu<kbd>⌘K</kbd></div>
+      <div class="it on"><span class="mi">space_dashboard</span>Dashboard</div>
+      <div class="sec">Management</div>
+      <div class="it"><span class="mi">badge</span>Employees<span class="mi" style="margin-left:auto;color:#9a98a8">expand_more</span></div>
+      <div class="it"><span class="mi">group</span>Customers<span class="mi" style="margin-left:auto;color:#9a98a8;transform:rotate(180deg)">expand_more</span></div>
+      <div class="sub"><div class="it">Add Customer</div><div class="it on">Customer List</div></div>
+      <div class="it"><span class="mi">verified_user</span>KYC</div>
+      <div class="it" style="color:#c2410c;font-weight:600"><span class="mi">logout</span>Log out</div>
+    </div>
+    <div style="flex:1;min-width:300px">
+      <div class="topbar"><span>Customers</span><span>›</span><b>Customer List</b><span style="margin-left:auto;color:#2563eb;font-size:13px;font-weight:500">Ask AI</span><span style="width:1px;height:24px;background:var(--border)"></span><span>Theme</span></div>
+      <table class="ref" style="margin-top:16px">
+        <tr><th>Sidebar token</th><th>Light</th><th>Dark</th></tr>
+        <tr><td>Panel</td><td><span class="chip" style="background:#fff"></span>#ffffff / text #16151f</td><td><span class="chip" style="background:#14131c"></span>#14131c / text #ecebf3</td></tr>
+        <tr><td>Line</td><td><span class="chip" style="background:#e3e2ea"></span>#e3e2ea</td><td><span class="chip" style="background:#2c2b38"></span>#2c2b38</td></tr>
+        <tr><td>Item text / secondary</td><td>#3d3b4a / #5d5b6b</td><td>#c9c7d6 / #a09eb0</td></tr>
+        <tr><td>Muted (section label)</td><td colspan="2"><span class="chip" style="background:#9a98a8"></span>#9a98a8</td></tr>
+        <tr><td>Hover</td><td>#f4f4f8</td><td>white/5</td></tr>
+        <tr><td>Active text / bg</td><td><span class="chip" style="background:#eef0ff"></span>#4338ca on #eef0ff</td><td><span class="chip" style="background:#4f46e5"></span>#a5b4fc on #4f46e5/20</td></tr>
+        <tr><td>Search field</td><td>#f4f4f8 (hover #ececf3), placeholder #8a8898</td><td>#1c1b26 (hover #23222f)</td></tr>
+        <tr><td>Log out</td><td colspan="2">#c2410c, hover bg #fff1eb</td></tr>
+        <tr><td>Focus ring</td><td colspan="2">outline 2px #4f46e5, offset 2px</td></tr>
+      </table>
+    </div>
+  </div>
+  <pre>Item: relative flex items-center gap-3 px-2.5 rounded-[10px] h-10 text-sm (mobile h-11 text-[15px])
+Active background slides between items (Framer Motion layoutId, 250ms)
+Sub-list: ml-5 pl-3 border-l · Rail: 76px, 40×40 buttons with fly-out (w-[220px] rounded-[14px]) and tooltip
+Topbar breadcrumb: &lt;nav aria-label="Breadcrumb"&gt; text-sm var(--text-secondary), current page font-bold var(--text-primary)</pre>
+</section>
+
+<!-- 22 -->
+<section id="a11y">
+  <h2><span class="n">22</span>Accessibility notes</h2>
+  <h3>What the code already does</h3>
+  <ul>
+    <li>Global <code>:focus-visible</code> outline 2px <code>var(--accent)</code>, offset 2px; text fields draw their own 3px <code>--accent-tint</code> ring.</li>
+    <li><code>prefers-reduced-motion</code> collapses all animation and transition durations.</li>
+    <li>Modal: <code>role="dialog"</code>, <code>aria-modal</code>, <code>aria-labelledby</code>, focus trap, Esc, focus return. Close buttons have <code>aria-label="Close dialog"</code>.</li>
+    <li>Input: auto <code>id</code>, <code>label htmlFor</code>, <code>aria-invalid</code> + <code>aria-describedby</code> to a <code>role="alert"</code> error.</li>
+    <li>Select: <code>aria-haspopup="listbox"</code>, <code>aria-expanded</code>, options with <code>role="option"</code>/<code>aria-selected</code>, arrow keys, Enter, Esc.</li>
+    <li>TabBar <code>role="tablist"/"tab"</code> + <code>aria-selected</code>; Toggle <code>role="switch"</code> + <code>aria-checked</code>; RowActions menu <code>role="menu"</code> with arrow keys.</li>
+    <li>Sidebar <code>aria-current="page"</code>, 44px touch targets on mobile. NotFoundView swapped #8a8898 text for #6b6979 to reach 4.5:1.</li>
+    <li>Every fill behind white text uses <code>--accent-fill</code> / <code>--accent-fill-hover</code> (≥6.29:1 in both themes), never <code>--accent</code>.</li>
+    <li>Light mode forces <code>.text-slate-400/500</code> → #4B5563 and <code>.text-slate-600</code> → #374151 for contrast.</li>
+  </ul>
+  <h3>Gaps found while building this page</h3>
+  <table class="ref">
+    <tr><th>Issue</th><th>Measured</th><th>Where</th></tr>
+    <tr><td>Toggle tracks (settings Toggle, NotificationSettings) are <code>var(--accent)</code> under a white knob; state is also shown by knob position</td><td>2.98:1 dark (needs 3:1 for UI parts)</td><td>settings/ui.tsx, NotificationSettings.tsx</td></tr>
+    <tr><td>White ✓ on <code>var(--success)</code> in the PageHeader stepper</td><td class="fail">2.54:1</td><td>PageHeader.tsx</td></tr>
+    <tr><td>Light --success / --warning / --accent2 / --info as text on white</td><td class="fail">2.15–3.68:1</td><td>Use only as fills, dots, icons with labels</td></tr>
+    <tr><td><code>--toast-*</code> tokens are defined but nothing uses them</td><td>—</td><td>globals.css vs ToastItem.tsx</td></tr>
+    <tr><td>Select label has no <code>htmlFor</code>; trigger is not linked to its label</td><td>—</td><td>Select.tsx</td></tr>
+    <tr><td>Toast close button has no <code>aria-label</code>; every toast is <code>aria-live="assertive"</code></td><td>—</td><td>ToastItem.tsx</td></tr>
+    <tr><td>Table density / pagination buttons rely on <code>title</code> only</td><td>—</td><td>StandardTable.tsx</td></tr>
+  </table>
+</section>
+
+<!-- 23 -->
+<section id="tokens">
+  <h2><span class="n">23</span>Design tokens</h2>
+  <p class="lead">Every CSS custom property in <code>frontend/app/globals.css</code>, both themes. Read live from this page's stylesheet, which copies globals.css verbatim.</p>
+  <table class="ref" id="tokenTable"><tr><th>Variable</th><th>Light (:root)</th><th>Dark (.dark)</th></tr></table>
+  <h3>COLORS map — lib/colors.ts</h3>
+  <table class="ref">
+    <tr><th>Key</th><th>Value</th><th>Key</th><th>Value</th></tr>
+    <tr><td>primary</td><td>var(--accent)</td><td>bgPrimary</td><td>var(--bg)</td></tr>
+    <tr><td>primaryLight</td><td>var(--accent-light)</td><td>bgSecondary</td><td>var(--hover)</td></tr>
+    <tr><td>primaryDark</td><td>var(--accent-dark)</td><td>bgCard</td><td>var(--card)</td></tr>
+    <tr><td>primaryHover</td><td>var(--accent-hover)</td><td>sidebarBg / Hover / Active</td><td>var(--sidebar-bg / -hover / -active)</td></tr>
+    <tr><td>secondary</td><td>var(--accent2)</td><td>borderPrimary / borderLight / lightGray</td><td>var(--border) / var(--border-light) / var(--border)</td></tr>
+    <tr><td>success / warning / error / info</td><td>var(--success / --warning / --error / --info)</td><td>primaryAlpha12</td><td>var(--accent-tint)</td></tr>
+    <tr><td>dark / gray / muted</td><td>var(--text-primary / -secondary / -muted)</td><td>primaryAlpha16 / 18 / 25</td><td>var(--accent-tint-md)</td></tr>
+    <tr><td>white</td><td>#FFFFFF</td><td>secondaryAlpha12</td><td>rgba(16,185,129,0.12)</td></tr>
+    <tr><td>orange / orangeLight</td><td>var(--warning)</td><td>orangeTint / TintLight / Shadow</td><td>rgba(245,158,11,0.12 / 0.06 / 0.25)</td></tr>
+    <tr><td>green / darkSecondary / rejected</td><td>var(--success) / var(--text-secondary) / var(--error)</td><td>teal / purple</td><td>#0EA5E9 / #8B5CF6</td></tr>
+    <tr><td>shadowPrimary / Secondary / Card</td><td>var(--shadow-lg / -sidebar / -md)</td><td>chart.personal / business / home / auto</td><td>#4F46E5 / #0EA5E9 / #10B981 / #F59E0B</td></tr>
+  </table>
+  <h3>Hard-coded values outside the variables</h3>
+  <table class="ref">
+    <tr><th>Value</th><th>Use</th></tr>
+    <tr><td>#462C7D</td><td>viewport themeColor, DISBURSED badge, EMI principal; rgba(70,44,125,.18) filter-panel shadow</td></tr>
+    <tr><td>#D552A3</td><td>DISBURSED badge (dark)</td></tr>
+    <tr><td>#831C91</td><td>EMI interest</td></tr>
+    <tr><td>#4F46E5 / #6366F1</td><td>TopLoader colour and glow; sidebar avatar, focus ring; 404 primary button</td></tr>
+    <tr><td>rgba(79,70,229,.2 / .4) · rgba(129,140,248,.25)</td><td>.dashboard-scroll thumb (light / hover · dark)</td></tr>
+    <tr><td>#f7f7fa / #0f0e17, #17161f</td><td>404 page background (light / dark), dark card</td></tr>
+  </table>
+</section>
+
+<section id="omitted" style="border-bottom:0">
+  <h2><span class="n">—</span>Not included</h2>
+  <ul>
+    <li><b>Priority colors</b> — the app has no priority concept (no priority field or palette in the frontend). Section 15 covers status only.</li>
+    <li><b>Standalone alert / banner component</b> — none exists; feedback is toasts only (section 09 shows them).</li>
+    <li><b>Lucide icon glyphs</b> — listed by name; drawing them would need the package or copied SVG paths.</li>
+  </ul>
+</section>
+</main>
+</div>
+
+<script>
+// Inline only: theme toggle, and tables generated from the values above.
+(function () {
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  function setTheme(dark) {
+    root.classList.toggle('dark', dark);
+    btn.textContent = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-pressed', String(dark));
+    document.querySelectorAll('.logo-tile').forEach(function (t) { t.style.background = dark ? '#fff' : '#f1f1f6'; });
+    document.querySelectorAll('.nf404').forEach(function (t) { t.style.color = dark ? 'rgba(79,70,229,.15)' : '#eef0ff'; t.style.webkitTextStroke = dark ? '2px #4f46e5' : '2px #c7c9fb'; });
+  }
+  btn.addEventListener('click', function () { setTheme(!root.classList.contains('dark')); });
+
+  // STATUS_CFG from components/ui/Badge.tsx
+  var S = [
+    ['DRAFT','Draft','#94a3b8','slate-600 (→ #374151) / slate-100','--text-secondary / slate-800/40'],
+    ['NEW','New','#3b82f6','blue-700 / blue-50/80','blue-300 / blue-900/20'],
+    ['PENDING_APPROVAL','Pending Approval','#f97316','orange-700 / orange-50/80','orange-300 / orange-900/20'],
+    ['CHANGES_REQUESTED','Changes Requested','#eab308','yellow-800 / yellow-50/80','yellow-300 / yellow-900/20'],
+    ['APPROVED','Approved','#10b981','emerald-700 / emerald-50/80','emerald-300 / emerald-900/20'],
+    ['DISBURSEMENT_PENDING','Disbursement Pending','#8b5cf6','violet-700 / violet-50/80','violet-300 / violet-900/20'],
+    ['DISBURSED','Disbursed','#462C7D','#462C7D / #462C7D/10','#D552A3 / #D552A3/15'],
+    ['ACTIVE','Active','#06b6d4','cyan-700 / cyan-50/80','cyan-300 / cyan-900/20'],
+    ['OVERDUE','Overdue','#ef4444','red-700 / red-50/80','red-300 / red-900/20'],
+    ['COMPLETED','Completed','#10b981','emerald-700 / emerald-50/80','emerald-300 / emerald-900/20'],
+    ['REJECTED','Rejected','#ef4444','red-700 / red-50/80','red-300 / red-900/20'],
+    ['WRITTEN_OFF','Written Off','#6b7280','gray-600 / gray-100','--text-secondary / gray-800/40'],
+    ['CANCELLED','Cancelled','#6b7280','gray-600 / gray-100','--text-secondary / gray-800/40']
+  ];
+  var badges = document.getElementById('badges'), st = document.getElementById('statusTable');
+  S.forEach(function (s) {
+    var b = '<span class="badge b-' + s[0] + '"><i style="background:' + s[2] + '"></i>' + s[1] + '</span>';
+    badges.insertAdjacentHTML('beforeend', b);
+    st.insertAdjacentHTML('beforeend', '<tr><td><code>' + s[0] + '</code></td><td>' + b + '</td><td><span class="chip" style="background:' + s[2] + '"></span>' + s[2] + '</td><td>' + s[3] + '</td><td>' + s[4] + '</td></tr>');
+  });
+
+  // Material Symbols subset (lib/fonts.ts)
+  var M = 'account_balance account_balance_wallet arrow_back badge bar_chart calculate calendar_month category check check_circle chevron_right close contacts content_copy credit_card currency_rupee database event expand_more fingerprint flag group help history left_panel_close link_off list_alt location_city login logout map note_add payments pending_actions person_add pin_drop point_of_sale receipt_long report search settings space_dashboard speed store task_alt verified_user warning'.split(' ');
+  var mi = document.getElementById('mIcons');
+  M.forEach(function (n) { mi.insertAdjacentHTML('beforeend', '<div><span class="mi">' + n + '</span>' + n + '</div>'); });
+
+  // Tabs demo
+  var tabs = document.querySelectorAll('#tabsDemo [role=tab]');
+  tabs.forEach(function (t) { t.addEventListener('click', function () { tabs.forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); }); }); });
+
+  // Token table: read both rule blocks from this page's own stylesheet (a verbatim copy of globals.css)
+  var light = {}, dark = {}, order = [];
+  Array.prototype.forEach.call(document.styleSheets, function (sh) {
+    var rules; try { rules = sh.cssRules; } catch (e) { return; }
+    Array.prototype.forEach.call(rules, function (r) {
+      if (!r.style || (r.selectorText !== ':root' && r.selectorText !== '.dark')) return;
+      for (var i = 0; i < r.style.length; i++) {
+        var p = r.style[i]; if (p.indexOf('--') !== 0 || p.indexOf('--sb-') === 0) continue;
+        var v = r.style.getPropertyValue(p).trim();
+        if (r.selectorText === ':root') { if (!(p in light)) order.push(p); light[p] = v; } else dark[p] = v;
+      }
+    });
+  });
+  var tt = document.getElementById('tokenTable');
+  function cell(v) { return v ? (/^(#|rgba)/.test(v) ? '<span class="chip" style="background:' + v + '"></span>' : '') + '<code>' + v + '</code>' : '—'; }
+  order.forEach(function (p) { tt.insertAdjacentHTML('beforeend', '<tr><td><code>' + p + '</code></td><td>' + cell(light[p]) + '</td><td>' + cell(dark[p]) + '</td></tr>'); });
+  console.assert(order.length === 52, 'token count changed: ' + order.length + ' (expected 52 from globals.css)');
+})();
+</script>
+</body>
+</html>

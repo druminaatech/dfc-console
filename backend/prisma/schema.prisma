@@ -1,0 +1,1379 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model State {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cities    City[]
+
+  @@index([isActive])
+  @@map("states")
+}
+
+model City {
+  id        String   @id @default(uuid())
+  name      String
+  stateId   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  areas     Area[]
+  state     State    @relation(fields: [stateId], references: [id])
+
+  @@unique([name, stateId])
+  @@index([stateId])
+  @@index([isActive])
+  @@map("cities")
+}
+
+model Area {
+  id        String   @id @default(uuid())
+  name      String
+  cityId    String
+  pincode   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  city      City     @relation(fields: [cityId], references: [id])
+
+  @@unique([name, cityId])
+  @@index([cityId])
+  @@index([pincode])
+  @@map("areas")
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String   @unique
+  address   String?
+  phone     String?
+  email     String?
+  managerId String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("branches")
+}
+
+model LoanType {
+  id              String   @id @default(uuid())
+  name            String   @unique
+  description     String?
+  minAmount       Float    @default(1000)
+  maxAmount       Float    @default(10000000)
+  minInterestRate Float    @default(1)
+  maxInterestRate Float    @default(36)
+  minTenure       Int      @default(1)
+  maxTenure       Int      @default(360)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("loan_types")
+}
+
+model Bank {
+  id         String   @id @default(uuid())
+  name       String   @unique
+  ifscPrefix String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("banks")
+}
+
+model Permission {
+  id          String            @id @default(uuid())
+  name        String            @unique
+  description String?
+  createdAt   DateTime          @default(now())
+  users       UserPermission[]
+
+  @@index([name])
+  @@map("permissions")
+}
+
+model UserPermission {
+  id           String     @id @default(uuid())
+  userId       String
+  permissionId String
+  grantedBy    String?
+  grantedAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, permissionId])
+  @@index([userId])
+  @@index([permissionId])
+  @@map("user_permissions")
+}
+
+model User {
+  id                  String               @id @default(uuid())
+  email               String               @unique
+  password            String
+  name                String
+  phone               String?              @unique
+  role                Role                 @default(EMPLOYEE)
+  branchId            String?
+  employeeCode        String?              @unique
+  designation         String?
+  dob                 DateTime?
+  fatherName          String?
+  nationality         String?              @default("Indian")
+  photoPath           String?
+  joiningDate         DateTime?
+  refPhone            String?
+  stateId             String?
+  cityId              String?
+  areaId              String?
+  address             String?
+  pincode             String?
+  bankAccountNo       String?
+  bankHolderName      String?
+  bankName            String?
+  bankBranch          String?
+  bankIfsc            String?
+  pan                 String?              @unique
+  aadhaar             String?              @unique
+  refreshToken        String?
+  isActive            Boolean              @default(true)
+  loginAttempts       Int                  @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  lastLoginIp         String?
+  passwordChangedAt   DateTime?
+  mustChangePassword  Boolean              @default(false)
+  credentialEmailSent    Boolean              @default(false)
+  credentialSmsSent      Boolean              @default(false)
+  credentialWhatsappSent Boolean              @default(false)
+  deletedAt           DateTime?
+  deletedBy           String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  createdBy           String?
+  auditLogs           AuditLog[]
+  chatMessages        ChatMessage[]
+  creditScoreRequests CreditScoreRequest[]
+  customerDrafts      CustomerDraft[]
+  createdCustomers    Customer[]           @relation("CustomerCreatedBy")
+  updatedCustomers    Customer[]           @relation("CustomerUpdatedBy")
+  assignedCustomers   Customer[]           @relation("CustomerEmployee")
+  fieldVerifications  FieldVerification[]  @relation("FieldVerifiedBy")
+  loanDrafts          LoanDraft[]
+  statusHistory       LoanStatusHistory[]
+  approvedLoans       Loan[]               @relation("LoanApprovedBy")
+  createdLoans        Loan[]               @relation("LoanCreatedBy")
+  notifications       Notification[]
+  supportTickets      SupportTicket[]
+  sessions            UserSession[]
+  userPermissions     UserPermission[]
+  profileRequests     ProfileChangeRequest[]
+  loginEvents         LoginEvent[]
+  totp                UserTotp?
+  recoveryCodes       RecoveryCode[]
+  notificationPrefs   UserNotificationPrefs?
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@index([branchId])
+  @@index([stateId])
+  @@index([cityId])
+  @@index([pan])
+  @@index([aadhaar])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model UserSession {
+  id           String    @id @default(uuid())
+  userId       String
+  refreshToken String    @unique
+  ipAddress    String?
+  userAgent    String?
+  isRevoked    Boolean   @default(false)
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  revokedAt    DateTime?
+  deviceLabel  String?
+  city         String?
+  authMethod   String    @default("password") // 'password' | 'password+totp'
+  isNewDevice  Boolean   @default(false)
+  lastSeenAt   DateTime  @default(now())
+  revokedBy    String?
+  revokeReason String?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRevoked])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+// Append-only: the app never updates or deletes rows except the 90-day cleanup job.
+model LoginEvent {
+  id            BigInt   @id @default(autoincrement())
+  userId        String?
+  emailHash     String? // sha256 of the lower-cased email, failures only
+  success       Boolean
+  failureReason String?
+  ip            String?  @db.Inet
+  userAgent     String?
+  city          String?
+  isNewDevice   Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([ip, createdAt(sort: Desc)])
+  @@index([createdAt])
+  @@map("login_events")
+}
+
+model UserTotp {
+  userId          String    @id
+  secretEncrypted String // AES-256-GCM with TOTP_ENC_KEY
+  enabledAt       DateTime? // null while setup is not finished
+  lastUsedStep    BigInt?
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_totp")
+}
+
+model RecoveryCode {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recovery_codes")
+}
+
+model UserNotificationPrefs {
+  userId            String   @id
+  emailLoanUpdates  Boolean  @default(true)
+  emailEmiReminders Boolean  @default(true)
+  emailCollections  Boolean  @default(false)
+  emailReports      Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_notification_prefs")
+}
+
+model KycConsent {
+  id               String   @id @default(uuid())
+  sessionId        String?  @map("session_id")
+  customerId       String?  @map("customer_id")
+  userId           String   @map("user_id")
+  consentVersion   String   @default("1.0") @map("consent_version")
+  consentText      String   @map("consent_text")
+  purpose          String
+  consentGiven     Boolean  @map("consent_given")
+  consentTimestamp DateTime @default(now()) @map("consent_timestamp")
+  ipHash           String?  @map("ip_hash")
+  userAgentHash    String?  @map("user_agent_hash")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([sessionId])
+  @@index([customerId])
+  @@index([userId])
+  @@index([consentTimestamp])
+  @@map("kyc_consents")
+}
+
+model AadhaarKycSession {
+  id                    String             @id @default(uuid())
+  customerId            String?            @map("customer_id")
+  userId                String             @map("user_id")
+  aadhaarLastFour       String             @map("aadhaar_last_four")
+  aadhaarHash           String             @map("aadhaar_hash")
+  provider              String             @default("sandbox_aadhaar_okyc")
+  providerReferenceId   String?            @map("provider_reference_id")
+  providerTransactionId String?            @map("provider_transaction_id")
+  status                KycSessionStatus   @default(INITIATED)
+  otpRequestedAt        DateTime?          @map("otp_requested_at")
+  otpExpiresAt          DateTime?          @map("otp_expires_at")
+  resendAvailableAt     DateTime?          @map("resend_available_at")
+  requestAttempts       Int                @default(0) @map("request_attempts")
+  verificationAttempts  Int                @default(0) @map("verification_attempts")
+  verifiedAt            DateTime?          @map("verified_at")
+  expiresAt             DateTime           @map("expires_at")
+  ipHash                String?            @map("ip_hash")
+  userAgentHash         String?            @map("user_agent_hash")
+  failureReason         String?            @map("failure_reason")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  kycRecord             CustomerKycRecord?
+
+  @@index([userId])
+  @@index([customerId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([aadhaarHash])
+  @@map("aadhaar_kyc_sessions")
+}
+
+model CustomerKycRecord {
+  id                     String              @id @default(uuid())
+  customerId             String?             @map("customer_id")
+  sessionId              String              @unique @map("session_id")
+  provider               String
+  verificationType       KycVerificationType @default(AADHAAR_OKYC) @map("verification_type")
+  maskedIdentifier       String?             @map("masked_identifier")
+  verifiedFields         Json?               @map("verified_fields")
+  manuallyModifiedFields Json?               @map("manually_modified_fields")
+  status                 String              @default("VERIFIED")
+  verifiedAt             DateTime            @default(now()) @map("verified_at")
+  createdAt              DateTime            @default(now()) @map("created_at")
+  updatedAt              DateTime            @updatedAt @map("updated_at")
+  session                AadhaarKycSession   @relation(fields: [sessionId], references: [id])
+
+  @@index([customerId])
+  @@index([sessionId])
+  @@map("customer_kyc_records")
+}
+
+model KycAuditLog {
+  id              String   @id @default(uuid())
+  sessionId       String?  @map("session_id")
+  customerId      String?  @map("customer_id")
+  userId          String?  @map("user_id")
+  action          String
+  status          String?
+  providerCode    String?  @map("provider_code")
+  failureCategory String?  @map("failure_category")
+  meta            Json?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([sessionId])
+  @@index([customerId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("kyc_audit_logs")
+}
+
+model Customer {
+  id                  String               @id @default(uuid())
+  appNo               String               @unique
+  name                String
+  fatherName          String?
+  motherName          String?
+  spouseName          String?
+  dob                 DateTime?
+  age                 Int?
+  gender              Gender?
+  maritalStatus       MaritalStatus?
+  bloodGroup          String?
+  religion            String?
+  caste               String?
+  nationality         String?              @default("Indian")
+  email               String?              @unique
+  phone               String               @unique
+  altPhone            String?
+  altPhone2           String?
+  whatsapp           String?
+  address             String?
+  landmark            String?
+  pincode             String?
+  stateId             String?
+  cityId              String?
+  areaId              String?
+  permAddress         String?
+  permPincode         String?
+  permStateId         String?
+  permCityId          String?
+  aadhaar             String?
+  pan                 String?              @unique
+  voterId             String?
+  drivingLicense      String?
+  passportNo          String?
+  occupation          String?
+  employerName        String?
+  jobAddress          String?
+  income              Float?
+  businessInfo        String?
+  businessType        String?
+  bankAccountNo       String?
+  bankHolderName      String?
+  bankName            String?
+  bankBranch          String?
+  bankIfsc            String?
+  bankAccountType     String?
+  civilScore          Int?
+  civilScoreDate      DateTime?
+  photoPath           String?
+  branchId            String?
+  employeeId          String?
+  employee            User?                @relation("CustomerEmployee", fields: [employeeId], references: [id])
+  isActive            Boolean              @default(true)
+  kycVerified         Boolean              @default(false)
+  kycVerifiedAt       DateTime?
+  kycVerifiedBy       String?
+  smsOptOut           Boolean              @default(false)
+  deletedAt           DateTime?
+  deletedBy           String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  createdBy           String
+  updatedBy           String?
+  street              String?
+  auditLogs           AuditLog[]
+  creditScoreRequests CreditScoreRequest[]
+  customerDraft       CustomerDraft?
+  creator             User                 @relation("CustomerCreatedBy", fields: [createdBy], references: [id])
+  updater             User?                @relation("CustomerUpdatedBy", fields: [updatedBy], references: [id])
+  documents           Document[]
+  guarantors          Guarantor[]
+  loanDrafts          LoanDraft[]
+  loans               Loan[]
+  nominees            Nominee[]
+  offlineKycRecords   AadhaarOfflineKycRecord[]
+
+  @@index([phone])
+  @@index([email])
+  @@index([aadhaar])
+  @@index([pan])
+  @@index([appNo])
+  @@index([branchId])
+  @@index([employeeId])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@index([motherName])
+  @@map("customers")
+}
+
+model CustomerDraft {
+  id          String              @id @default(uuid())
+  draftNo     String              @unique
+  createdBy   String
+  status      CustomerDraftStatus @default(DRAFT)
+  currentStep Int                 @default(1)
+  step1Done   Boolean             @default(false)
+  step2Done   Boolean             @default(false)
+  step3Done   Boolean             @default(false)
+  step4Done   Boolean             @default(false)
+  step5Done   Boolean             @default(false)
+  step1Data   Json?
+  step2Data   Json?
+  step3Data   Json?
+  step4Data   Json?
+  step5Data   Json?
+  photoKey    String?
+  customerId  String?             @unique
+  submittedAt DateTime?
+  expiresAt   DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  creator     User                @relation(fields: [createdBy], references: [id])
+  customer    Customer?           @relation(fields: [customerId], references: [id])
+  documents   Document[]
+
+  @@index([createdBy])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([deletedAt])
+  @@map("customer_drafts")
+}
+
+model LoanDraft {
+  id           String          @id @default(uuid())
+  draftNo      String          @unique
+  customerId   String?
+  createdBy    String
+  currentStage Int             @default(1)
+  status       LoanDraftStatus @default(DRAFT)
+  stage1Data   Json?
+  stage2Data   Json?
+  stage3Data   Json?
+  stage4Data   Json?
+  stage5Data   Json?
+  stage1Done   Boolean         @default(false)
+  stage2Done   Boolean         @default(false)
+  stage3Done   Boolean         @default(false)
+  stage4Done   Boolean         @default(false)
+  stage5Done   Boolean         @default(false)
+  submittedAt  DateTime?
+  expiresAt    DateTime?
+  loanId       String?         @unique
+  deletedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  documents    Document[]
+  creator      User            @relation(fields: [createdBy], references: [id])
+  customer     Customer?       @relation(fields: [customerId], references: [id])
+  loan         Loan?           @relation(fields: [loanId], references: [id])
+
+  @@index([customerId])
+  @@index([createdBy])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([deletedAt])
+  @@map("loan_drafts")
+}
+
+model Loan {
+  id               String              @id @default(uuid())
+  loanNo           String              @unique
+  customerId       String
+  loanTypeId       String?
+  loanCategory     LoanCategory        @default(PERSONAL)
+  interestType     InterestType        @default(FLAT)
+  amount           Float
+  interestRate     Float
+  tenure           Int
+  emiAmount        Float
+  totalAmount      Float
+  processingFee    Float               @default(0)
+  insuranceAmount  Float               @default(0)
+  stampDuty        Float               @default(0)
+  netDisbursement  Float?
+  status           LoanStatus          @default(DRAFT)
+  purpose          String?
+  notes            String?
+  securityType     String?
+  securityDesc     String?
+  securityValue    Float?
+  securityData     Json?
+  emiStartDate     DateTime?
+  termsAcceptedAt  DateTime?
+  termsAcceptedBy  String?
+  termsVersion     String?
+  termsLanguage    String?
+  receiverName     String?
+  receiverMobile   String?
+  receiverBank     String?
+  receiverIfsc     String?
+  receiverAccount  String?
+  disbursementMode PaymentMode?
+  disbursementRef  String?
+  loanDate         DateTime?
+  repaymentInterval RepaymentInterval @default(MONTHLY)
+  extraCharges     Float               @default(0)
+  submittedAt      DateTime?
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  approvedBy       String?
+  approvedAt       DateTime?
+  rejectionReason  String?
+  changesRequestedReason String?
+  changesRequestedBy     String?
+  changesRequestedAt     DateTime?
+  disbursedAt      DateTime?
+  closedAt         DateTime?
+  foreclosedAt     DateTime?
+  foreclosedBy     String?
+  foreclosureAmount Float?
+  foreclosureCharge Float?
+  writeOffRequestedBy String?
+  writeOffRequestedAt DateTime?
+  writeOffReason   String?
+  writeOffAmount   Float?
+  writtenOffBy     String?
+  writtenOffAt     DateTime?
+  collateralReleasedAt DateTime?
+  collateralReleasedBy String?
+  collateralReleasedTo String?
+  collateralReleaseNote String?
+  defaultedAt      DateTime?
+  previousLoanId   String?
+  deletedAt        DateTime?
+  deletedBy        String?
+  createdBy        String
+  updatedBy        String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  auditLogs        AuditLog[]
+  creditScoreRequests CreditScoreRequest[]
+  documents        Document[]
+  emiSchedules     EMISchedule[]
+  guarantors       Guarantor[]
+  fieldVerification FieldVerification?
+  draft            LoanDraft?
+  statusHistory    LoanStatusHistory[]
+  approver         User?               @relation("LoanApprovedBy", fields: [approvedBy], references: [id])
+  creator          User                @relation("LoanCreatedBy", fields: [createdBy], references: [id])
+  customer         Customer            @relation(fields: [customerId], references: [id])
+  previousLoan     Loan?               @relation("LoanRenewals", fields: [previousLoanId], references: [id])
+  renewals         Loan[]              @relation("LoanRenewals")
+  nominees         Nominee[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([loanCategory])
+  @@index([createdBy])
+  @@index([approvedBy])
+  @@index([createdAt])
+  @@index([disbursedAt])
+  @@index([deletedAt])
+  @@index([previousLoanId])
+  @@map("loans")
+}
+
+model LoanStatusHistory {
+  id         String      @id @default(uuid())
+  loanId     String
+  fromStatus LoanStatus?
+  toStatus   LoanStatus
+  note       String?
+  changedBy  String
+  ipAddress  String?
+  createdAt  DateTime    @default(now())
+  user       User        @relation(fields: [changedBy], references: [id])
+  loan       Loan        @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId])
+  @@index([changedBy])
+  @@index([createdAt])
+  @@map("loan_status_history")
+}
+
+model EMISchedule {
+  id           String       @id @default(uuid())
+  loanId       String
+  emiNumber    Int
+  dueDate      DateTime
+  amount       Float
+  principal    Float
+  interest     Float
+  balance      Float        @default(0)
+  status       EMIStatus    @default(PENDING)
+  paidDate     DateTime?
+  paidAmount   Float?
+  paymentMode  PaymentMode?
+  lateFee      Float        @default(0)
+  // Set once when a fee is charged and kept after a waiver, so the sweep can never charge the EMI again
+  lateFeeAppliedAt DateTime?
+  penaltyFee   Float        @default(0)
+  waivedAmount Float        @default(0)
+  waivedBy     String?
+  waivedAt     DateTime?
+  waivedNote   String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  loan         Loan         @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+  smsReminder  SmsReminder?
+
+  @@unique([loanId, emiNumber])
+  @@index([loanId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([status, dueDate])
+  @@map("emi_schedules")
+}
+
+model Payment {
+  id                   String      @id @default(uuid())
+  emiId                String
+  amount               Float
+  // How this payment was split when collected. Empty on older payments, which reports estimate.
+  feesPaid             Float?
+  interestPaid         Float?
+  principalPaid        Float?
+  paymentMode          PaymentMode
+  transactionId        String?
+  receiptNo            String?     @unique
+  receiptPdfPath       String?
+  receiptEmailStatus   String      @default("PENDING")
+  receiptEmailSentAt   DateTime?
+  receiptEmailError    String?
+  collectedBy          String?
+  collectedByName      String?
+  branchName           String?
+  remarks              String?
+  paymentDetails       Json?
+  isReversed           Boolean     @default(false)
+  reversedAt           DateTime?
+  reversedBy           String?
+  reversalReason       String?
+  paidAt               DateTime    @default(now())
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  emi                  EMISchedule @relation(fields: [emiId], references: [id])
+
+  @@index([emiId])
+  @@index([transactionId])
+  @@index([paymentMode])
+  @@index([paidAt])
+  @@index([isReversed])
+  @@index([receiptEmailStatus])
+  @@map("payments")
+}
+
+model SmsReminder {
+  id            String      @id @default(uuid())
+  emiId         String      @unique
+  phone         String
+  message       String
+  status        SmsStatus   @default(PENDING)
+  sentAt        DateTime?
+  failureReason String?
+  retryCount    Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  emi           EMISchedule @relation(fields: [emiId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([sentAt])
+  @@map("sms_reminders")
+}
+
+model Guarantor {
+  id               String    @id @default(uuid())
+  loanId           String?
+  customerId       String?
+  slot             Int       @default(1)
+  name             String
+  phone            String
+  photoPath        String?
+  documentPath     String?
+  isVerified       Boolean   @default(false)
+  verifiedAt       DateTime?
+  verifiedBy       String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  createdBy        String?
+  age              Int?
+  bankAccountNo    String?
+  bankBranch       String?
+  bankHolderName   String?
+  bankIfsc         String?
+  bankName         String?
+  dob              DateTime?
+  idProofType      String?
+  identificationNo String?
+  address          String?
+  pan              String?
+  customer         Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  loan             Loan?     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId])
+  @@index([customerId])
+  @@index([phone])
+  @@index([deletedAt])
+  @@map("guarantors")
+}
+
+// The staff visit to the customer's home before payout: one per loan, printed as the Verification Report
+model FieldVerification {
+  id                String   @id @default(uuid())
+  loanId            String   @unique
+  visitedAt         DateTime
+  verifiedBy        String
+  residenceType     String   // OWNED | RENTED
+  landlordName      String?
+  landlordAddress   String?
+  neighbourFeedback String?
+  latitude          Float?
+  longitude         Float?
+  photoPath         String?
+  remarks           String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  loan              Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  verifier          User     @relation("FieldVerifiedBy", fields: [verifiedBy], references: [id])
+
+  @@index([verifiedBy])
+  @@map("field_verifications")
+}
+
+model Nominee {
+  id               String    @id @default(uuid())
+  loanId           String?
+  customerId       String?
+  slot             Int       @default(1)
+  name             String
+  phone            String?
+  relationship     String?
+  aadhaar          String?
+  dob              DateTime?
+  sharePercent     Float?    @default(100)
+  photoPath        String?
+  documentPath     String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  createdBy        String?
+  age              Int?
+  bankAccountNo    String?
+  bankBranch       String?
+  bankHolderName   String?
+  bankIfsc         String?
+  bankName         String?
+  idProofType      String?
+  identificationNo String?
+  pan              String?
+  voterId          String?
+  customer         Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  loan             Loan?     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId])
+  @@index([customerId])
+  @@index([deletedAt])
+  @@map("nominees")
+}
+
+model Document {
+  id              String         @id @default(uuid())
+  loanId          String?
+  customerId      String?
+  draftId         String?
+  entityType      String
+  entityId        String
+  documentType    DocumentType
+  category        String?
+  fileName        String
+  originalName    String?
+  filePath        String
+  fileSize        Int
+  mimeType        String
+  checksum        String?
+  isVerified      Boolean        @default(false)
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  deletedAt       DateTime?
+  deletedBy       String?
+  uploadedAt      DateTime       @default(now())
+  uploadedBy      String?
+  customerDraftId String?
+  customer        Customer?      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerDraft   CustomerDraft? @relation(fields: [customerDraftId], references: [id], onDelete: Cascade, map: "documents_customer_draft_id_fkey")
+  draft           LoanDraft?     @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  loan            Loan?          @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId])
+  @@index([loanId])
+  @@index([customerId])
+  @@index([draftId])
+  @@index([customerDraftId])
+  @@index([documentType])
+  @@index([deletedAt])
+  @@map("documents")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid())
+  userId     String?
+  customerId String?
+  loanId     String?
+  action     String
+  entity     String
+  entityId   String?
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  userAgent  String?
+  requestId  String?
+  createdAt  DateTime  @default(now())
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  loan       Loan?     @relation(fields: [loanId], references: [id])
+  user       User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([loanId])
+  @@index([customerId])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id            String    @id @default(uuid())
+  userId        String?
+  channel       String
+  templateKey   String
+  recipient     String
+  subject       String?
+  body          String
+  status        String    @default("PENDING")
+  sentAt        DateTime?
+  readAt        DateTime?
+  failureReason String?
+  metadata      Json?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([channel])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model CreditScoreRequest {
+  id            String    @id @default(uuid())
+  customerId    String
+  requestedBy   String
+  provider      String    @default("mock")
+  consentGiven  Boolean   @default(false)
+  consentAt     DateTime?
+  status        String    @default("PENDING")
+  score         Int?
+  bureau        String?
+  reportId      String?
+  reportDate    DateTime?
+  reportSummary Json?
+  errorMessage  String?
+  clientId       String?
+  consentVersion String?
+  nameMismatch   Boolean?
+  recheckReason  String?
+  loanId         String?
+  createdAt     DateTime  @default(now())
+  customer      Customer  @relation(fields: [customerId], references: [id])
+  requester     User      @relation(fields: [requestedBy], references: [id])
+  loan          Loan?     @relation(fields: [loanId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([loanId])
+  @@index([requestedBy])
+  @@index([createdAt])
+  @@map("credit_score_requests")
+}
+
+model SupportTicket {
+  id         String         @id @default(uuid())
+  ticketNo   String         @unique
+  userId     String?
+  name       String
+  email      String
+  subject    String
+  priority   TicketPriority @default(MEDIUM)
+  category   String         @default("General")
+  message    String
+  status     TicketStatus   @default(OPEN)
+  resolvedAt DateTime?
+  resolvedBy String?
+  resolution String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  user       User?          @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("support_tickets")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+enum SmsMessageStatus {
+  QUEUED
+  ACCEPTED // provider accepted the request â€” NOT confirmed handset delivery
+  FAILED
+  SKIPPED
+  DRY_RUN
+}
+
+model SmsMessage {
+  id                String           @id @default(uuid())
+  templateKey       String
+  recipient         String
+  customerId        String?
+  variables         Json?
+  status            SmsMessageStatus @default(QUEUED)
+  idempotencyKey    String           @unique
+  providerRequestId String?
+  attempts          Int              @default(0)
+  errorCode         String?
+  errorMessage      String?
+  refType           String?
+  refId             String?
+  createdBy         String?
+  queuedAt          DateTime         @default(now())
+  sentAt            DateTime?
+  updatedAt         DateTime         @updatedAt
+
+  @@index([status])
+  @@index([templateKey])
+  @@index([customerId])
+  @@index([refType, refId])
+  @@index([queuedAt])
+  @@map("sms_messages")
+}
+
+model SmsTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  messageType String   @default("TRANSACTIONAL")
+  encoding    String   @default("GSM")
+  content     String
+  variables   String[] @default([])
+  charCount   Int      @default(0)
+  creditCost  Int      @default(1)
+  isActive    Boolean  @default(true)
+  createdBy   String?
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([messageType])
+  @@map("sms_templates")
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+  @@map("system_settings")
+}
+
+model WebhookConfig {
+  id           String    @id @default(uuid())
+  provider     String
+  eventType    String
+  callbackUrl  String
+  headers      Json?
+  isActive     Boolean   @default(true)
+  lastTriggeredAt DateTime?
+  createdBy    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([provider, eventType])
+  @@index([provider])
+  @@index([isActive])
+  @@map("webhook_configs")
+}
+
+model WebhookLog {
+  id           String   @id @default(uuid())
+  provider     String
+  eventType    String
+  payload      Json
+  status       String   @default("RECEIVED")
+  processedAt  DateTime?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  @@index([provider])
+  @@index([eventType])
+  @@index([status])
+  @@index([createdAt])
+  @@map("webhook_logs")
+}
+
+model AadhaarOfflineKycRecord {
+  id           String   @id @default(uuid())
+  customerId   String   @map("customer_id")
+  referenceId  String   @unique @map("reference_id")
+  maskedUid    String   @map("masked_uid")
+  name         String
+  dob          DateTime @db.Date
+  gender       String
+  address      Json
+  photo        Bytes?
+  kycTimestamp DateTime @map("kyc_timestamp")
+  consentGiven Boolean  @default(false) @map("consent_given")
+  uploadedBy   String   @map("uploaded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@index([referenceId])
+  @@index([createdAt])
+  @@map("aadhaar_offline_kyc_records")
+}
+
+model DigilockerSession {
+  id                  String   @id
+  userId              String
+  status              String   @default("CREATED")
+  docTypes            String[]
+  documentsConsented  String[]
+  redirectUrl         String
+  expiresAt           DateTime
+  draftId             String?
+  consentId           String?
+  appliedAt           DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("digilocker_sessions")
+}
+
+enum KycSessionStatus {
+  INITIATED
+  OTP_SENT
+  OTP_VERIFIED
+  COMPLETED
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum KycVerificationType {
+  AADHAAR_OKYC
+  DIGILOCKER
+  MANUAL
+}
+
+enum CustomerDraftStatus {
+  DRAFT
+  SUBMITTED
+  EXPIRED
+  CANCELLED
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  BRANCH_MANAGER
+  LOAN_OFFICER
+  COLLECTION_AGENT
+  ACCOUNTANT
+  VIEWER
+  // Legacy â€” kept for backward compat during migration
+  MANAGER
+  EMPLOYEE
+  USER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  SEPARATED
+}
+
+// How often an installment falls due. MONTHLY keeps the original day of the month (last day when the month is shorter).
+enum RepaymentInterval {
+  DAYS_7
+  DAYS_15
+  MONTHLY
+}
+
+enum LoanDraftStatus {
+  DRAFT
+  SUBMITTED
+  EXPIRED
+  CANCELLED
+}
+
+enum LoanStatus {
+  DRAFT
+  NEW
+  PENDING_APPROVAL
+  CHANGES_REQUESTED
+  PENDING_VERIFICATION
+  UNDER_REVIEW
+  APPROVED
+  DISBURSEMENT_PENDING
+  DISBURSED
+  REJECTED
+  ACTIVE
+  OVERDUE
+  COMPLETED
+  CLOSED
+  DEFAULTED
+  WRITTEN_OFF
+  CANCELLED
+}
+
+enum LoanCategory {
+  GOLD
+  PERSONAL
+  VEHICLE
+  BUSINESS
+  EDUCATION
+  HOME
+  AGRICULTURE
+}
+
+enum InterestType {
+  FLAT
+  REDUCING
+}
+
+enum EMIStatus {
+  PENDING
+  PAID
+  OVERDUE
+  PARTIAL
+  WAIVED
+}
+
+enum PaymentMode {
+  CASH
+  PAYTM
+  BANK_TRANSFER
+  UPI
+  CHEQUE
+  NEFT
+  RTGS
+  IMPS
+  DD
+}
+
+enum DocumentType {
+  AADHAAR
+  PAN
+  PHOTO
+  INCOME_PROOF
+  ADDRESS_PROOF
+  BANK_STATEMENT
+  RC_BOOK
+  INSURANCE
+  VEHICLE_IMAGE
+  INVOICE
+  SALARY_SLIP
+  ITR
+  FORM_16
+  PROPERTY_PAPER
+  AGREEMENT
+  OTHER
+  SIGNATURE
+  BANK_PROOF
+  SECURITY_DEPOSIT
+  RECEIVER_ID
+}
+
+enum SmsStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+
+enum ProfileRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Profile edits are staged here and applied to `users` only after an admin approves.
+model ProfileChangeRequest {
+  id           String               @id @default(uuid())
+  userId       String
+  name         String?
+  phone        String?
+  designation  String?
+  photoPath    String?
+  status       ProfileRequestStatus @default(PENDING)
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime             @default(now())
+  user         User                 @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([status])
+  @@map("profile_change_requests")
+}
+
+enum ChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+// Loan Rules edits: one admin proposes, a different admin approves.
+model SettingsChangeRequest {
+  id           String              @id @default(uuid())
+  changes      Json // [{ key, oldValue, newValue }]
+  status       ChangeRequestStatus @default(PENDING)
+  proposedBy   String
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime            @default(now())
+
+  @@index([status])
+  @@map("settings_change_requests")
+}
+
+// Only these numbers (each verified by OTP) can receive a Test SMS blast.
+model SmsTestNumber {
+  id         String    @id @default(uuid())
+  phone      String    @unique
+  label      String?
+  verifiedAt DateTime?
+  addedBy    String
+  createdAt  DateTime  @default(now())
+
+  @@map("sms_test_numbers")
+}
+
+// One row per Test SMS blast; its messages are sms_messages with refType 'TEST_BLAST' and refId = id.
+model SmsTestBlast {
+  id        String   @id @default(uuid())
+  phone     String
+  total     Int
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([createdBy, createdAt])
+  @@map("sms_test_blasts")
+}

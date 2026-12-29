@@ -1,0 +1,35 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1'
+
+export const API_ENDPOINTS = {
+  LOGIN: '/auth/login',
+  LOGOUT: '/auth/logout',
+  REFRESH: '/auth/refresh',
+  PROFILE: '/auth/profile',
+  CUSTOMERS: '/customers',
+  LOANS: '/loans',
+  LOAN_DRAFTS: '/loan-drafts',
+  EMI: '/emi',
+  GUARANTORS: '/guarantors',
+  NOMINEES: '/nominees',
+  DOCUMENTS: '/documents',
+  REPORTS: '/reports',
+  MASTER: '/master',
+  BRANCHES: '/branches',
+  EMPLOYEES: '/employees',
+  USERS: '/users',
+  ROLES: '/roles',
+  DASHBOARD: '/dashboard',
+  NOTIFICATIONS: '/notifications',
+  RENEWALS: '/renewals',
+  CREDIT_SCORES: '/credit-scores',
+  SETTINGS: '/settings',
+  AUDIT_LOGS: '/audit-logs',
+  CUSTOMER_DRAFTS: '/customer-drafts',
+  PHOTOS: '/photos',
+  SUPPORT: '/support',
+  CHAT: '/chat',
+  LOAN_DOCUMENTS: '/loan-documents',
+  SMS_TEMPLATES: '/sms-templates',
+}
+
+export default API_BASE_URL

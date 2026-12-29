@@ -1,0 +1,8 @@
+{
+  "adminUser": "employee1@test-batch.local",
+  "sampleCustomer": "TEST-CUS-0001",
+  "activeLoan": "TEST-LN-0002",
+  "closedLoan": "TEST-LN-0003",
+  "overdueLoan": "TEST-LN-0002",
+  "dueTodayLoan": "TEST-LN-0002"
+}

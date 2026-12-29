@@ -1,0 +1,17 @@
+node_modules
+coverage
+logs
+uploads
+*.log
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/__tests__
+**/*.test.js
+jest.config.*
+docs
+*.md
+Dockerfile
+.dockerignore

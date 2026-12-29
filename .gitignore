@@ -1,0 +1,21 @@
+surepass-docs/
+
+# Secrets: dev compose (.env) and production (deploy/.env.production). The *.example templates stay committed.
+.env
+.env.*
+!.env*.example
+
+# Made by deploy/backup.sh: database dumps and uploaded files, full of customer data
+deploy/backups/
+
+# Per-person Claude Code settings
+.claude/settings.local.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log

@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "DocumentType" ADD VALUE 'SIGNATURE';
+ALTER TYPE "DocumentType" ADD VALUE 'BANK_PROOF';

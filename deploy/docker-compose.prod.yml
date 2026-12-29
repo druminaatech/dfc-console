@@ -1,0 +1,8 @@
+# Production: one VPS behind a cloud load balancer (TLS ends at the load balancer).
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Full stack = backend file + frontend file. Each can also be run on its own (see their headers).
+name: dfc
+
+include:
+  - docker-compose.backend.yml
+  - docker-compose.frontend.yml
