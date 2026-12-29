@@ -11,6 +11,7 @@ const CONNECT_TIMEOUT_MS = 3000;
 export async function connectQueueRedis(name) {
   const c = new Redis(config.redis.url, {
     password: config.redis.password,
+    family: 0, // IPv4 + IPv6: Railway's private network (*.railway.internal) can be IPv6-only
     maxRetriesPerRequest: null, // required by BullMQ workers
     lazyConnect: true,
     connectTimeout: CONNECT_TIMEOUT_MS,

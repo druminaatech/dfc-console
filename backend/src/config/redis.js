@@ -45,6 +45,7 @@ try {
     // Must be passed here: ioredis reads only options.password (setting client.password afterwards did nothing,
     // so production connected without it and every command got NOAUTH)
     password:             config.redis.password,
+    family:               0, // IPv4 + IPv6: Railway's private network (*.railway.internal) can be IPv6-only
     lazyConnect:          true,
     maxRetriesPerRequest: 1,
     enableReadyCheck:     false,
