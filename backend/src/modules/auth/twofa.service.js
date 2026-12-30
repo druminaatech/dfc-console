@@ -5,7 +5,7 @@ import AppError from '../../utils/appError.js';
 import { sendTwoFactorChangedEmail } from '../../services/email.service.js';
 import { TWO_FACTOR_ROLES } from '../../config/permissions.js';
 import {
-  decryptSecret, encryptSecret, generateRecoveryCodes, generateSecret, hashRecoveryCode, otpauthUri, verifyTotp,
+  decryptSecret, encryptSecret, generateRecoveryCodes, generateSecret, hashRecoveryCode, otpauthUri, RECOVERY_CODE_COUNT, verifyTotp,
 } from './totp.js';
 
 const audit = (userId, action, ip) =>
@@ -52,7 +52,7 @@ class TwoFactorService {
       prisma.recoveryCode.count({ where: { userId, usedAt: null } }),
     ]);
     const enabled = !!row?.enabledAt;
-    return { enabled, method: enabled ? 'totp' : null, recoveryCodesRemaining: enabled ? remaining : 0 };
+    return { enabled, method: enabled ? 'totp' : null, recoveryCodesRemaining: enabled ? remaining : 0, recoveryCodesTotal: RECOVERY_CODE_COUNT };
   }
 
   /** Starts (or restarts) setup. The secret only takes effect after `enable` verifies a code. */

@@ -1,6 +1,7 @@
 'use client'
 import { IFSC_RE, IFSC_HINT } from '@/lib/ifsc'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { customerDraftsApi } from '@/lib/apiService'
 import { format } from 'date-fns'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -121,6 +122,18 @@ export default function Step1PersonalBank({ onNext, onPrev }: Props) {
   const [verifiedMobile, setVerifiedMobile] = useState(personal.verifiedMobile || '')
   const digits = (v: string) => v.replace(/\D/g, '').slice(0, 10)
 
+  // Checked as soon as the number is complete, before any OTP is sent: a number of another customer must be changed
+  const [mobileTaken, setMobileTaken] = useState<{ mobile: string; message: string } | null>(null)
+  useEffect(() => {
+    if (!/^[6-9]\d{9}$/.test(p.mobile)) return
+    let alive = true
+    customerDraftsApi.checkMobile(p.mobile)
+      .then(r => { if (alive) setMobileTaken(r.taken && r.message ? { mobile: p.mobile, message: r.message } : null) })
+      .catch(() => {}) // the save still checks; a failed lookup must not block typing
+    return () => { alive = false }
+  }, [p.mobile])
+  const mobileError = mobileTaken?.mobile === p.mobile ? mobileTaken.message : undefined
+
   const sp = (k: keyof PersonalData, v: string) => setP(prev => ({ ...prev, [k]: v }))
   const sb = (k: keyof BankData, v: string) => setB(prev => ({ ...prev, [k]: v }))
 
@@ -154,6 +167,7 @@ export default function Step1PersonalBank({ onNext, onPrev }: Props) {
     const dobError = adultDobError(p.dob, 'Customer')
     if (dobError) { toast.error('Date of birth', dobError); return false }
     if (!/^[6-9]\d{9}$/.test(p.mobile)) { toast.error('Invalid mobile', 'Enter a valid 10-digit Indian mobile number'); return false }
+    if (mobileError) { toast.error('Mobile number already registered', mobileError); return false }
     if (p.mobile !== verifiedMobile) { toast.error('Verify mobile', 'Verify the primary mobile number with OTP'); return false }
     for (const m of [p.altMobile, p.altMobile2]) {
       if (!/^[6-9]\d{9}$/.test(m)) { toast.error('Invalid alt mobile', 'Enter a valid 10-digit Indian mobile number'); return false }
@@ -242,8 +256,8 @@ export default function Step1PersonalBank({ onNext, onPrev }: Props) {
       <Section icon={<Phone size={16} />} title="Contact Details" subtitle="Primary mobile is verified by OTP">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <PhoneVerifyField required label="Mobile Number"
-            phone={p.mobile} verified={!!p.mobile && p.mobile === verifiedMobile} onVerified={setVerifiedMobile}
-            value={p.mobile} onChange={e => sp('mobile', digits(e.target.value))} />
+            phone={p.mobile} verified={!mobileError && !!p.mobile && p.mobile === verifiedMobile} onVerified={setVerifiedMobile}
+            error={mobileError} value={p.mobile} onChange={e => sp('mobile', digits(e.target.value))} />
           <Input label="Alternate Mobile 1" required type="tel" inputMode="numeric"
             placeholder="10-digit mobile" maxLength={10} error={alt1Error}
             value={p.altMobile} onChange={e => sp('altMobile', digits(e.target.value))} />

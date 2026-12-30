@@ -13,7 +13,7 @@ import asyncHandler from '../../utils/asyncHandler.js';
 import prisma from '../../config/database.js';
 import config from '../../config/env.js';
 import * as ctrl from './customer-draft.controller.js';
-import draftService, { safeDraft } from './customer-draft.service.js';
+import draftService, { safeDraft, findDuplicate } from './customer-draft.service.js';
 import { customerFileKey, uploadToS3, getPresignedUrl } from './draft-files.js';
 
 const router = Router();
@@ -29,6 +29,22 @@ const uploadLimiter = rateLimit({
   skip: () => !config.isProduction,
   message: { success: false, message: 'Too many upload requests. Please slow down.' },
 });
+
+// Before the OTP is sent: is this mobile already a customer's? Says the same as the duplicate check on save.
+// Limited, so it cannot be used to look up who owns a list of numbers.
+const mobileCheckLimiter = rateLimit({
+  windowMs: 60_000, max: 20, standardHeaders: true, legacyHeaders: false, skip: () => !config.isProduction,
+  message: { success: false, message: 'Too many mobile checks. Please wait a minute.' },
+});
+router.get('/check-mobile', mobileCheckLimiter, asyncHandler(async (req, res) => {
+  const mobile = String(req.query.mobile ?? '');
+  if (!/^[6-9]\d{9}$/.test(mobile)) throw new AppError('Enter a valid 10-digit Indian mobile number', 400);
+  const dup = await findDuplicate({ mobile });
+  ApiResponse.success(res, {
+    taken: !!dup,
+    message: dup ? `This mobile number already belongs to ${dup.match.name} (${dup.match.appNo}). Enter a different mobile number.` : null,
+  });
+}));
 
 // ── Draft CRUD ────────────────────────────────────────────────────────────────
 router.post('/', ctrl.createDraft);

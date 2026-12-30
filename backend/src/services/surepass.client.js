@@ -2,9 +2,10 @@ import config from '../config/env.js';
 
 /** kind: NOT_SET_UP (no URL or token), TIMEOUT, or UNREACHABLE (no answer at all) */
 export class SurepassError extends Error {
-  constructor(kind) {
+  constructor(kind, netCode) {
     super(`Surepass ${kind}`);
     this.kind = kind;
+    this.netCode = netCode; // e.g. ECONNRESET, UND_ERR_CONNECT_TIMEOUT: safe to log, holds no request data
   }
 }
 
@@ -23,7 +24,7 @@ export async function surepassRequest(path, { body, timeoutMs }) {
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
-    throw new SurepassError(err.name === 'TimeoutError' ? 'TIMEOUT' : 'UNREACHABLE');
+    throw new SurepassError(err.name === 'TimeoutError' ? 'TIMEOUT' : 'UNREACHABLE', err.cause?.code);
   }
   let json = null;
   try {

@@ -11,6 +11,7 @@ const prismaMock = {
   customerDraft: { findFirst: jest.fn(), update: jest.fn() },
   kycAuditLog: { create: jest.fn() },
   document: { findMany: jest.fn().mockResolvedValue([]) },
+  customer: { findFirst: jest.fn() },
 };
 let user;
 let db = prismaMock; // the cleanup tests point this at the test database
@@ -80,6 +81,30 @@ describe('form responses', () => {
     const draft = res.body.data.draft ?? res.body.data;
     expect(draft.step1Data.canReveal).toBe(true);
     expectNoSecrets(res);
+  });
+});
+
+describe('mobile check before the OTP', () => {
+  it('a number of another customer is named, so staff can change it', async () => {
+    prismaMock.customer.findFirst.mockResolvedValueOnce({ id: 'c1', appNo: 'CUST-0001', name: 'Asha', phone: '9876543210', email: null, pan: null });
+    const res = await request(app).get('/drafts/check-mobile').query({ mobile: '9876543210' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ taken: true, message: 'This mobile number already belongs to Asha (CUST-0001). Enter a different mobile number.' });
+    // Only the mobile is compared here: no email or PAN in the query
+    expect(prismaMock.customer.findFirst.mock.calls.at(-1)[0].where.OR).toEqual([{ phone: '9876543210' }]);
+  });
+  it('a free number', async () => {
+    prismaMock.customer.findFirst.mockResolvedValueOnce(null);
+    expect((await request(app).get('/drafts/check-mobile').query({ mobile: '9876543210' })).body.data).toEqual({ taken: false, message: null });
+  });
+  it.each([['not a mobile', '12345'], ['missing', undefined]])('%s: refused without a lookup', async (_n, mobile) => {
+    prismaMock.customer.findFirst.mockClear();
+    expect((await request(app).get('/drafts/check-mobile').query(mobile ? { mobile } : {})).status).toBe(400);
+    expect(prismaMock.customer.findFirst).not.toHaveBeenCalled();
+  });
+  it('needs the right to add customers', async () => {
+    user = { id: 'owner', permissions: ['customer.view'] };
+    expect((await request(app).get('/drafts/check-mobile').query({ mobile: '9876543210' })).status).toBe(403);
   });
 });
 

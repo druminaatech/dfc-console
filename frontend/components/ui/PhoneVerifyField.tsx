@@ -138,7 +138,7 @@ export const PhoneVerifyField = React.forwardRef<HTMLInputElement, Props>(
             ) : (
               <button
                 type="button"
-                disabled={!valid || busy}
+                disabled={!valid || busy || !!error} // e.g. the number belongs to another customer: no OTP for it
                 onClick={() => send()}
                 aria-label="Send OTP to verify mobile number"
                 className="h-8 px-3 rounded-lg text-xs font-semibold cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 [background:var(--accent-tint)] [color:var(--accent)]"
