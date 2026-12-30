@@ -41,12 +41,6 @@ if (!/^[0-9a-fA-F]{64}$/.test(process.env.TOTP_ENC_KEY || '')) {
   process.exit(1);
 }
 
-// DigiLocker uses Surepass too, but without these it only answers "not set up": manual KYC still works
-if (process.env.CREDIT_SCORE_PROVIDER === 'surepass' && (!process.env.SUREPASS_API_URL || !process.env.SUREPASS_TOKEN)) {
-  console.error('[FATAL] SUREPASS_API_URL and SUREPASS_TOKEN must be set when CREDIT_SCORE_PROVIDER is "surepass"');
-  process.exit(1);
-}
-
 // Production defaults to 1 hop (Caddy), as before; anywhere else nothing is trusted unless set.
 const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY ?? (process.env.NODE_ENV === 'production' ? '1' : '0'), 10) || 0;
 
@@ -134,16 +128,6 @@ const config = {
     otpId:       process.env.FAST2SMS_OTP_ID,
     timeoutMs:   parseInt(process.env.FAST2SMS_TIMEOUT_MS, 10) || 10000,
     maxAttempts: parseInt(process.env.FAST2SMS_MAX_ATTEMPTS, 10) || 3,
-  },
-
-  creditScore: {
-    provider: process.env.CREDIT_SCORE_PROVIDER || 'mock',
-    apiUrl: process.env.CREDIT_SCORE_API_URL,
-    apiKey: process.env.CREDIT_SCORE_API_KEY,
-    apiSecret: process.env.CREDIT_SCORE_API_SECRET,
-    decentroClientId: process.env.DECENTRO_CLIENT_ID,
-    decentroClientSecret: process.env.DECENTRO_CLIENT_SECRET,
-    decentroApiUrl: process.env.DECENTRO_API_URL,
   },
 
   kyc: {

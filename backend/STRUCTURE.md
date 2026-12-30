@@ -20,7 +20,7 @@ backend/
 │   ├── utils/         small helpers (errors, responses, money math, dates, encryption)
 │   └── validators/    zod input schemas shared by routes
 ├── uploads/           local files when S3 is not set (customers/ and receipts/ are NOT public)
-├── docs/              Aadhaar KYC setup, SMS, credit score notes
+├── docs/              Aadhaar KYC setup, SMS notes
 ├── .env / .env.example
 └── SECURITY.md
 ```
@@ -142,7 +142,7 @@ URL = `/api/v1/<url>`. Tests for a module sit in its `__tests__/` folder.
 | `digilocker` | `/digilocker` | Fetch documents from DigiLocker |
 | `guarantors`, `nominees` | `/guarantors`, `/nominees` | People linked to a customer/loan |
 | `documents`, `photos` | `/documents`, `/photos` | Customer files and photos |
-| `credit-scores` | `/credit-scores`, `/webhooks/cibil` | CIBIL score requests and the webhook that returns results |
+| `credit-reports` | `/credit-reports` | CIBIL score + PDF report through Surepass (sandbox only); PDF kept in private S3 |
 
 ### Loans and money
 | Module | URL | What it does |

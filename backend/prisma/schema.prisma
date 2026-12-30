@@ -169,7 +169,7 @@ model User {
   createdBy           String?
   auditLogs           AuditLog[]
   chatMessages        ChatMessage[]
-  creditScoreRequests CreditScoreRequest[]
+  cibilReports        CibilReport[]
   customerDrafts      CustomerDraft[]
   createdCustomers    Customer[]           @relation("CustomerCreatedBy")
   updatedCustomers    Customer[]           @relation("CustomerUpdatedBy")
@@ -421,8 +421,6 @@ model Customer {
   bankBranch          String?
   bankIfsc            String?
   bankAccountType     String?
-  civilScore          Int?
-  civilScoreDate      DateTime?
   photoPath           String?
   branchId            String?
   employeeId          String?
@@ -440,7 +438,7 @@ model Customer {
   updatedBy           String?
   street              String?
   auditLogs           AuditLog[]
-  creditScoreRequests CreditScoreRequest[]
+  cibilReports        CibilReport[]
   customerDraft       CustomerDraft?
   creator             User                 @relation("CustomerCreatedBy", fields: [createdBy], references: [id])
   updater             User?                @relation("CustomerUpdatedBy", fields: [updatedBy], references: [id])
@@ -607,7 +605,6 @@ model Loan {
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   auditLogs        AuditLog[]
-  creditScoreRequests CreditScoreRequest[]
   documents        Document[]
   emiSchedules     EMISchedule[]
   guarantors       Guarantor[]
@@ -927,35 +924,24 @@ model Notification {
   @@map("notifications")
 }
 
-model CreditScoreRequest {
-  id            String    @id @default(uuid())
-  customerId    String
-  requestedBy   String
-  provider      String    @default("mock")
-  consentGiven  Boolean   @default(false)
-  consentAt     DateTime?
-  status        String    @default("PENDING")
-  score         Int?
-  bureau        String?
-  reportId      String?
-  reportDate    DateTime?
-  reportSummary Json?
-  errorMessage  String?
+// One Surepass "Credit Report CIBIL PDF" request: each one is a bureau enquiry, so failures are kept too
+model CibilReport {
+  id             String   @id @default(uuid())
+  customerId     String
+  requestedBy    String
+  status         String   @default("PENDING") // PENDING | SUCCESS | NOT_FOUND | FAILED
+  score          Int?
   clientId       String?
-  consentVersion String?
-  nameMismatch   Boolean?
-  recheckReason  String?
-  loanId         String?
-  createdAt     DateTime  @default(now())
-  customer      Customer  @relation(fields: [customerId], references: [id])
-  requester     User      @relation(fields: [requestedBy], references: [id])
-  loan          Loan?     @relation(fields: [loanId], references: [id], onDelete: SetNull)
+  pdfKey         String?
+  errorCode      String?
+  consentVersion String
+  consentAt      DateTime
+  createdAt      DateTime @default(now())
+  customer       Customer @relation(fields: [customerId], references: [id])
+  requester      User     @relation(fields: [requestedBy], references: [id])
 
-  @@index([customerId])
-  @@index([loanId])
-  @@index([requestedBy])
-  @@index([createdAt])
-  @@map("credit_score_requests")
+  @@index([customerId, createdAt])
+  @@map("cibil_reports")
 }
 
 model SupportTicket {

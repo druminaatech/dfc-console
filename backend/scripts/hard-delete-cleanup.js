@@ -4,7 +4,7 @@ async function hardDeleteCustomer(id) {
   return prisma.$transaction(async (tx) => {
     await tx.customerDraft.updateMany({ where: { customerId: id }, data: { customerId: null } });
     await tx.loanDraft.deleteMany({ where: { customerId: id } });
-    await tx.creditScoreRequest.deleteMany({ where: { customerId: id } });
+    await tx.cibilReport.deleteMany({ where: { customerId: id } });
     await tx.kycAuditLog.deleteMany({ where: { customerId: id } });
     await tx.kycConsent.deleteMany({ where: { customerId: id } });
     await tx.aadhaarKycSession.deleteMany({ where: { customerId: id } });

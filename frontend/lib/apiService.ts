@@ -386,26 +386,21 @@ export const reportsApi = {
   getDisbursements: (params?: any) => get(`${API_ENDPOINTS.REPORTS}/disbursements`, params),
 }
 
-// ── Credit Scores ─────────────────────────────────────────────────────────────
-export const creditScoresApi = {
-  getAll: (params?: { search?: string; page?: number; limit?: number }) =>
-    get(API_ENDPOINTS.CREDIT_SCORES, params),
-  getLatest: (customerId: string) =>
-    get(`${API_ENDPOINTS.CREDIT_SCORES}/customer/${customerId}/latest`),
-  getHistory: (customerId: string) =>
-    get(`${API_ENDPOINTS.CREDIT_SCORES}/customer/${customerId}/history`),
-  // One key per confirmed check: a double click repeats the key, so the server answers once
-  checkCibil: (customerId: string, data: {
-    name: string; pan: string; mobile: string; gender: 'male' | 'female'; consent: true; consentVersion: string;
-    loanId?: string; recheckReason?: string;
-  }, idempotencyKey: string) => req(toAbsolute(`${API_ENDPOINTS.CREDIT_SCORES}/customer/${customerId}/cibil`), {
+// ── CIBIL credit reports ──────────────────────────────────────────────────────
+export type CibilReport = {
+  id: string; status: 'PENDING' | 'SUCCESS' | 'NOT_FOUND' | 'FAILED'; score: number | null; errorCode: string | null
+  createdAt: string; hasPdf: boolean; requester: { name: string }; customer?: { id: string; name: string; appNo: string }
+}
+export const creditReportsApi = {
+  recent: (): Promise<CibilReport[]> => get(API_ENDPOINTS.CREDIT_REPORTS),
+  forCustomer: (customerId: string): Promise<CibilReport[]> => get(`${API_ENDPOINTS.CREDIT_REPORTS}/customer/${customerId}`),
+  // A bureau enquiry: a double click repeats the key, so the server answers once
+  fetch: (customerId: string, data: {
+    name: string; pan: string; mobile: string; gender: 'male' | 'female'; userEmail?: string; consent: 'Y'; consentVersion: string
+  }, idempotencyKey: string): Promise<CibilReport> => req(toAbsolute(`${API_ENDPOINTS.CREDIT_REPORTS}/customer/${customerId}`), {
     method: 'POST', body: JSON.stringify(data), headers: { 'X-Idempotency-Key': idempotencyKey },
   }),
-  saveManual: (customerId: string, data: {
-    score: number; bureau: string; reportId?: string; reportDate?: string;
-    accounts?: number; activeAccounts?: number; overdueAccounts?: number;
-    remarks?: string;
-  }) => post(`${API_ENDPOINTS.CREDIT_SCORES}/customer/${customerId}/manual`, { consentGiven: true as const, ...data }),
+  pdfLink: (id: string): Promise<{ url: string; expiresIn: number }> => get(`${API_ENDPOINTS.CREDIT_REPORTS}/${id}/pdf`),
 }
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -506,6 +501,8 @@ export const digilockerApi = {
 export const customerDraftsApi = {
   create: () => post(API_ENDPOINTS.CUSTOMER_DRAFTS, {}),
   list: () => get(API_ENDPOINTS.CUSTOMER_DRAFTS),
+  checkMobile: (mobile: string): Promise<{ taken: boolean; message: string | null }> =>
+    get(`${API_ENDPOINTS.CUSTOMER_DRAFTS}/check-mobile`, { mobile }),
   remove: (draftId: string) => del(`${API_ENDPOINTS.CUSTOMER_DRAFTS}/${draftId}`),
   get: (draftId: string) => get(`${API_ENDPOINTS.CUSTOMER_DRAFTS}/${draftId}`),
   revealAadhaar: (draftId: string): Promise<{ aadhaar: string }> => get(`${API_ENDPOINTS.CUSTOMER_DRAFTS}/${draftId}/aadhaar`),

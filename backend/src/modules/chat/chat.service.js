@@ -39,7 +39,6 @@ const PAGES = {
   employees: { label: 'Employee list', href: '/employees/list', perm: P.EMPLOYEE_VIEW },
   branches: { label: 'Branches', href: '/master/branches', perm: P.BRANCH_VIEW },
   calculator: { label: 'EMI calculator', href: '/tools/emi-calculator' },
-  civil: { label: 'Civil score', href: '/civil-score', perm: P.CREDIT_SCORE_VIEW },
   settings: { label: 'Settings', href: '/settings' },
   help: { label: 'Help & support', href: '/help' },
 };
@@ -252,7 +251,6 @@ const HOW_TO = [
   [['collect', 'collect emi', 'receive payment', 'take payment'], 'collect', 'Take an EMI payment from **EMI → EMI Collection**.'],
   [['emi calendar', 'calendar', 'schedule'], 'calendar', 'See what falls due each day in **EMI → EMI Calendar**.'],
   [['calculator', 'calculate emi', 'emi calculator'], 'calculator', 'Work out an EMI in **Tools → EMI Calculator**.'],
-  [['civil score', 'cibil', 'credit score'], 'civil', 'Check a credit score in **Tools → Civil Score**.'],
   [['portfolio at risk', 'par'], 'par', 'Loans by days past due are in **Reports → Portfolio at Risk**.'],
   [['income', 'interest earned', 'profit'], 'income', 'Interest and fees earned are in **Reports → Income Report**.'],
   [['cash reconciliation', 'cash in hand', 'handover'], 'cash', 'Cash and digital to hand over for a day are in **Reports → Cash Reconciliation**.'],

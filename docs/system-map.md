@@ -8,7 +8,7 @@ Last verified: 2026-12-29, against commit `78ee201` (branch `feat/security-harde
 
 ## 1. Overview
 
-- Staff web app for an Indian lending business: customers, KYC, CIBIL checks, loans, EMI collection, documents, reports, settings.
+- Staff web app for an Indian lending business: customers, KYC, loans, EMI collection, documents, reports, settings.
 - Used by staff only. Customers do not log in.
 - Parts:
   - **frontend**: Next.js app, installable as a PWA ([frontend/public/sw.js](../frontend/public/sw.js)).
@@ -38,7 +38,7 @@ Last verified: 2026-12-29, against commit `78ee201` (branch `feat/security-harde
   (volume pgdata) (redisdata)  - AWS S3: documents and photos
                                - SMTP: email (nodemailer)
                                - Fast2SMS: SMS on DLT templates
-                               - Surepass: DigiLocker, CIBIL score (sandbox only)
+                               - Surepass: DigiLocker, CIBIL report PDF (sandbox only)
                                - Sandbox.co.in: Aadhaar OKYC
                                - Have I Been Pwned: breached-password check
 ```
@@ -47,16 +47,14 @@ Last verified: 2026-12-29, against commit `78ee201` (branch `feat/security-harde
   - S3: [backend/src/services/storage.service.js](../backend/src/services/storage.service.js)
   - SMTP: [backend/src/services/email.service.js](../backend/src/services/email.service.js)
   - Fast2SMS: [backend/src/modules/sms/fast2sms.client.js](../backend/src/modules/sms/fast2sms.client.js)
-  - Surepass CIBIL: [backend/src/modules/credit-scores/surepass-cibil.js](../backend/src/modules/credit-scores/surepass-cibil.js)
+  - Surepass DigiLocker: [backend/src/modules/digilocker/digilocker.service.js](../backend/src/modules/digilocker/digilocker.service.js)
   - Sandbox.co.in OKYC: [backend/src/modules/kyc/providers/sandbox-aadhaar-okyc.provider.js](../backend/src/modules/kyc/providers/sandbox-aadhaar-okyc.provider.js)
   - Have I Been Pwned: [backend/src/modules/auth/hibp.js](../backend/src/modules/auth/hibp.js)
-- CIBIL checks run only when `SUREPASS_API_URL` is the Surepass sandbox URL ([surepass-cibil.js:10](../backend/src/modules/credit-scores/surepass-cibil.js)).
 - Existing docs on specific parts:
   - security model: [backend/SECURITY.md](../backend/SECURITY.md) and [SECURITY_CHANGES.md](../SECURITY_CHANGES.md)
   - settings: [SETTINGS_GUIDE.md](../SETTINGS_GUIDE.md)
   - SMS: [backend/docs/SMS.md](../backend/docs/SMS.md)
   - KYC: [backend/docs/aadhaar-kyc-setup.md](../backend/docs/aadhaar-kyc-setup.md)
-  - credit score: [backend/docs/score.md](../backend/docs/score.md)
 
 ---
 
@@ -65,7 +63,7 @@ Last verified: 2026-12-29, against commit `78ee201` (branch `feat/security-harde
 ```text
 DFC/
 ├── backend/                 Express API (Node.js, ES modules)
-│   ├── docs/                SMS, KYC and credit-score notes
+│   ├── docs/                SMS and KYC notes
 │   ├── prisma/              schema.prisma, 40 migrations, seed scripts
 │   ├── scripts/             one-off admin and database scripts
 │   └── src/                 application code (see section 3)
@@ -98,14 +96,14 @@ DFC/
 - `app.js`: middleware chain, health endpoints, `/api/v1` route mounting, `/uploads` static files.
 - `config/`: env loading and checks (`env.js`), Prisma client (`database.js`), Redis with in-memory fallback (`redis.js`), S3, Swagger, roles and permissions (`permissions.js`).
 - `middlewares/`: auth and permissions, CSRF origin check, security headers and limiters, idempotency, upload, validation, error handler.
-- `modules/`: 34 feature modules, each with routes, service and tests (for example `loans`, `emi`, `customers`, `customer-drafts`, `kyc`, `credit-scores`, `reports`, `settings`, `sms`, `employees`).
+- `modules/`: 34 feature modules, each with routes, service and tests (for example `loans`, `emi`, `customers`, `customer-drafts`, `kyc`, `reports`, `settings`, `sms`, `employees`).
 - `services/`: shared services for email, storage (S3) and receipts (PDF plus BullMQ).
 - `utils/`: helpers for branch scope, encryption, pagination, IST dates, EMI maths, logging.
 - `validators/`: shared zod schemas for loans and payments.
 
 **Frontend source**: [frontend/](../frontend/)
 - `app/(auth)/`: login and 2FA setup.
-- `app/(dashboard)/`: signed-in screens: dashboard, customers, loans, emi, employees, reports, settings, master, tools, help, civil-score.
+- `app/(dashboard)/`: signed-in screens: dashboard, customers, loans, emi, employees, reports, settings, master, tools, help.
 - `app/kyc/`, `app/offline/`, `app/session-expired/`, `app/403/`: standalone pages.
 - `lib/apiService.ts`: every API call; `lib/api.ts` holds the base URL and endpoint paths.
 - `store/authStore.ts`: token, user and permission checks (UI only; the server enforces).
@@ -220,8 +218,7 @@ DFC/
 | `KYC_PROVIDER` | backend, `modules/kyc/kyc-provider.factory.js` | optional (`internal_mock`, refused in production) | Aadhaar KYC provider |
 | `KYC_SESSION_TTL_MINUTES` | backend, `modules/kyc/kyc.service.js` | optional (15) | KYC session lifetime |
 | `SANDBOX_API_URL`, `SANDBOX_API_KEY`, `SANDBOX_API_SECRET`, `SANDBOX_API_VERSION` | backend, KYC provider | key and secret required for `sandbox_aadhaar_okyc` | Sandbox.co.in Aadhaar OKYC |
-| `SUREPASS_API_URL`, `SUREPASS_TOKEN` | backend | required when `CREDIT_SCORE_PROVIDER=surepass` | DigiLocker and CIBIL score |
-| `CREDIT_SCORE_PROVIDER`, `CREDIT_SCORE_API_URL`, `CREDIT_SCORE_API_KEY`, `CREDIT_SCORE_API_SECRET`, `DECENTRO_CLIENT_ID`, `DECENTRO_CLIENT_SECRET`, `DECENTRO_API_URL` | backend | optional | old credit-score providers; the methods using them are never called |
+| `SUREPASS_API_URL`, `SUREPASS_TOKEN` | backend | optional (without them DigiLocker and CIBIL answer "not set up") | DigiLocker and the CIBIL report PDF (CIBIL runs only against the sandbox URL) |
 | `AADHAAR_CLEANUP_ENABLED` | `modules/customer-drafts/customer-draft.scheduler.js` | optional (off) | `true` permanently clears Aadhaar data of closed drafts |
 | `COMPANY_EMAIL_DOMAIN` | `modules/employees/employee.routes.js` | optional | domain for generated staff login emails |
 | `SEED_SUPER_ADMIN_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`, `SEED_EMPLOYEE_PASSWORD` | `prisma/seed.js` | all four required when `NODE_ENV=production` | first user accounts |

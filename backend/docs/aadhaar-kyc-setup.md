@@ -164,7 +164,7 @@ Response (status must be "VALID" to mark aadhaarVerified: true):
 | Email hash | email_hash | SHA-256 of registered email |
 
 Fields **NOT** provided — must be collected separately:
-- Mobile number (plaintext), email (plaintext), PAN, bank details, CIBIL score
+- Mobile number (plaintext), email (plaintext), PAN, bank details
 
 ---
 

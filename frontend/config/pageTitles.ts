@@ -21,7 +21,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/reports/income': 'Income Report',
   '/reports/disbursements': 'Disbursement Report',
   '/tools/emi-calculator': 'EMI Calculator',
-  '/civil-score': 'CIBIL Score',
+  '/credit-reports': 'CIBIL Report',
   '/master/states': 'States Setup',
   '/master/cities': 'Cities Setup',
   '/master/areas': 'Areas Setup',
