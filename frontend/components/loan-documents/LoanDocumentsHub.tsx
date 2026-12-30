@@ -124,6 +124,9 @@ export default function LoanDocumentsHub({ loanId }: { loanId: string }) {
   const paperSize = paperDimensions(paper)
   const fitOnePage = !MULTI_PAGE_DOCS.includes(activeDoc)
   const scale = documentScale(contentMm, paperSize, fitOnePage)
+  // A flowing document's page: 5% margins top and bottom (paperCss), the rest is text
+  const marginMm = paperSize[1] * 0.05
+  const pageBodyMm = paperSize[1] - 2 * marginMm
 
   // The document's own height: its parts added up, not the page, which is stretched to the sheet (that would feed back
   // into the scale). Measured against the page width so any zoom around it cancels out; re-measured as photos load.
@@ -284,6 +287,8 @@ export default function LoanDocumentsHub({ loanId }: { loanId: string }) {
           body > *:not(#loan-doc-print-wrapper) { display: none !important; }
           #loan-doc-print-wrapper { display: block !important; background: #fff !important; }
         }
+        /* A flowing document fills the paper's width on screen, as paperCss makes it do in print */
+        .doc-preview-flow #doc-print-area { width: auto !important; padding: 0 8.5% !important; }
         ${paperCss(paperSize, scale, fitOnePage)}
       `}</style>
 
@@ -432,11 +437,18 @@ export default function LoanDocumentsHub({ loanId }: { loanId: string }) {
               <FitToWidth widthMm={paperSize[0]}>
                 {/* The sheet itself: the chosen paper's exact shape */}
                 {/* bg-[#fff], not bg-white: the dark theme turns .bg-white grey, and paper is always white */}
-                <div className="bg-[#fff] shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-                  style={{ width: `${paperSize[0]}mm`, minHeight: `${paperSize[1]}mm`, height: fitOnePage ? `${paperSize[1]}mm` : undefined, overflow: fitOnePage ? 'hidden' : undefined }}>
-                  <div ref={previewRef} style={{ zoom: scale }}>
+                <div className="relative bg-[#fff] shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
+                  style={{ width: `${paperSize[0]}mm`, minHeight: `${paperSize[1]}mm`, height: fitOnePage ? `${paperSize[1]}mm` : undefined, overflow: fitOnePage ? 'hidden' : undefined,
+                    // The same 5% top and bottom page margins paperCss prints with
+                    paddingBlock: fitOnePage ? undefined : `${marginMm}mm` }}>
+                  <div ref={previewRef} className={fitOnePage ? undefined : 'doc-preview-flow'} style={{ zoom: scale }}>
                     <DocTemplate loanData={loanData} docType={activeDoc} lang={lang} docNo={docNo} userName={user?.name ?? 'System'} fillMm={fillMm} />
                   </div>
+                  {/* Where each printed page of the chosen paper ends; the printer may break a little earlier to keep a row whole */}
+                  {!fitOnePage && (
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0"
+                      style={{ top: `${marginMm}mm`, backgroundImage: `linear-gradient(to bottom, transparent calc(100% - 1px), #94a3b8 calc(100% - 1px))`, backgroundSize: `100% ${pageBodyMm}mm`, backgroundRepeat: 'repeat-y' }} />
+                  )}
                 </div>
               </FitToWidth>
             </div>
