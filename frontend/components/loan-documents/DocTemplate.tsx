@@ -804,6 +804,8 @@ export default function DocTemplate({ loanData, docType, lang, docNo, userName, 
   return (
     <>
       <style jsx global>{`
+        /* The page already has its padding: the agreement's own would indent it from the letterhead above it */
+        #doc-print-area .doc-agreement { padding: 0 !important; }
         @media print {
           /* Paper size, page margins, width and scale come from paperCss in lib/paperSize.ts */
           body {
@@ -820,7 +822,6 @@ export default function DocTemplate({ loanData, docType, lang, docNo, userName, 
           }
           /* Nothing wider than the paper, whatever its size */
           #doc-print-area img, #doc-print-area div { max-width: 100%; }
-          #doc-print-area .doc-agreement { padding: 0 !important; }
           /* On every page, not just once in the middle of a long document */
           #doc-print-area .doc-watermark { position: fixed !important; max-width: none; }
           /* A table can be longer than a small page */

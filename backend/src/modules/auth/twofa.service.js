@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { assertCurrentPassword as checkPassword } from './password.js';
 import prisma from '../../config/database.js';
 import AppError from '../../utils/appError.js';
+import { logger } from '../../utils/logger.js';
 import { sendTwoFactorChangedEmail } from '../../services/email.service.js';
 import { TWO_FACTOR_ROLES } from '../../config/permissions.js';
 import {
@@ -19,7 +20,15 @@ export const consumeSecondFactor = async (userId, { totpCode, recoveryCode }) =>
   if (totpCode) {
     const row = await prisma.userTotp.findUnique({ where: { userId } });
     if (!row?.enabledAt) return false;
-    const step = verifyTotp(decryptSecret(row.secretEncrypted), totpCode, row.lastUsedStep);
+    let secret;
+    try {
+      secret = decryptSecret(row.secretEncrypted);
+    } catch {
+      // The secret was saved under another TOTP_ENC_KEY: no code can match, so say so instead of a bare 500
+      logger.error({ userId, step: 'totp-decrypt' }, '[2FA] Stored secret cannot be decrypted: TOTP_ENC_KEY differs from the one used at setup');
+      throw new AppError('Your authenticator codes cannot be checked right now. Sign in with a recovery code, or ask an admin to reset your 2FA.', 503, { code: 'TOTP_KEY_MISMATCH' });
+    }
+    const step = verifyTotp(secret, totpCode, row.lastUsedStep);
     if (step === null) return false;
     const { count } = await prisma.userTotp.updateMany({
       where: { userId, OR: [{ lastUsedStep: null }, { lastUsedStep: { lt: BigInt(step) } }] },
