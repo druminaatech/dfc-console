@@ -64,7 +64,7 @@ so JavaScript can't read it. When a call gets 401, `apiClient.refreshAccessToken
 | `/employees/list`, `/add` | `(dashboard)/employees/…` | Staff |
 | `/master/states`, `cities`, `areas`, `banks`, `branches`, `loan-types` | `(dashboard)/master/…` | Master data (all use `components/MasterPages.tsx`) |
 | `/reports/…` (6 reports) | `(dashboard)/reports/…` | All use `components/reports/ReportView.tsx` |
-| `/civil-score` | `(dashboard)/civil-score` | CIBIL credit score |
+| `/credit-reports` | `(dashboard)/credit-reports` | CIBIL score and PDF report |
 | `/settings` | `(dashboard)/settings` | Tabs from `components/settings/*` |
 | `/tools/emi-calculator`, `/help` | `(dashboard)/…` | EMI calculator, help / support |
 | `/403`, `/offline`, `/session-expired` | `app/…` | Error / status pages |

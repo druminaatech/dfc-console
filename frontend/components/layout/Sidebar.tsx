@@ -68,7 +68,7 @@ const NAV: NavGroup[] = [
     label: 'Tools', icon: 'calculate', section: 'Analytics',
     children: [
       { label: 'EMI Calculator', path: '/tools/emi-calculator' },
-      { label: 'CIBIL Score', path: '/civil-score', permission: PERMISSIONS.CREDIT_SCORE_VIEW },
+      { label: 'CIBIL Report', path: '/credit-reports', permission: PERMISSIONS.CREDIT_REPORT_VIEW },
     ],
   },
   {
@@ -111,7 +111,7 @@ const CHILD_ICON: Record<string, string> = {
   '/reports/income': 'currency_rupee',
   '/reports/disbursements': 'payments',
   '/tools/emi-calculator': 'calculate',
-  '/civil-score': 'speed',
+  '/credit-reports': 'speed',
   '/master/states': 'map',
   '/master/cities': 'location_city',
   '/master/areas': 'pin_drop',

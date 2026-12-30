@@ -13,11 +13,11 @@ Status of each item, checked against the code on branch `feat/security-hardening
 | # | Item | Status | Location / notes |
 |---|------|--------|------------------|
 | 1.1 | Privacy Policy page | ❌ | No page under `frontend/app/` |
-| 1.2 | Customer Privacy Notice | ❌ | Only the DigiLocker and CIBIL consent texts exist |
+| 1.2 | Customer Privacy Notice | ❌ | Only the DigiLocker consent text exists |
 | 1.3 | Show privacy notice during customer registration | 🟡 | Only a DigiLocker consent screen: `frontend/app/(dashboard)/customers/add/steps/KycStep.tsx:31-33` |
-| 1.4 | Store privacy notice versions | 🟡 | `consentVersion` + `consentText` on `KycConsent` (`backend/prisma/schema.prisma:284-303`); `CIBIL_CONSENT_VERSION` in `backend/src/modules/credit-scores/`; `CONSENT_VERSION` in `backend/src/modules/digilocker/`. No general versioned-notice table |
-| 1.5 | Purpose-wise consent collection | 🟡 | `KycConsent.purpose` field (KYC only). No purposes for loan processing, SMS or CIBIL in one model |
-| 1.6 | Store consent date and time | ✅ | `KycConsent.consentTimestamp`; `CreditScoreRequest.consentAt` (`schema.prisma:935-945`) |
+| 1.4 | Store privacy notice versions | 🟡 | `consentVersion` + `consentText` on `KycConsent` (`backend/prisma/schema.prisma:284-303`); `CONSENT_VERSION` in `backend/src/modules/digilocker/`. No general versioned-notice table |
+| 1.5 | Purpose-wise consent collection | 🟡 | `KycConsent.purpose` field (KYC only). No purposes for loan processing or SMS in one model |
+| 1.6 | Store consent date and time | ✅ | `KycConsent.consentTimestamp` |
 | 1.7 | Store customer ID and employee ID | ✅ | `KycConsent.customerId` / `userId` |
 | 1.8 | Record consent withdrawal | ❌ | No withdrawal field or endpoint |
 | 1.9 | Maintain consent history | ✅ | `KycConsent` rows are append-only and are kept when a customer is hard-deleted (`backend/src/modules/customers/customer.routes.js`) |
@@ -38,7 +38,7 @@ Status of each item, checked against the code on branch `feat/security-hardening
 | 2.8 | Short-lived presigned URLs | ✅ | `getPresignedUrl` (`storage.service.js:57`), default 900 s (`env.js:103`, `S3_PRESIGN_EXPIRY_SECONDS` in `deploy/.env.production.example`) |
 | 2.9 | Validate file type and size | ✅ | Magic-byte check `sniffMime` (`backend/src/utils/fileType.js`), `customer.service.js:190-195`; size limits in `backend/src/middlewares/upload.js:17`, `loan-drafts/loan-files.js:18` |
 | 2.10 | Malware scanning | ❌ | No ClamAV or scanning service |
-| 2.11 | Mask Aadhaar and PAN in UI | ✅ | `maskAadhaar` (`utils/encryption.js`), `maskCustomer` (`customer.service.js:21`), `maskPan` (`credit-score.service.js:220`) |
+| 2.11 | Mask Aadhaar and PAN in UI | ✅ | `maskAadhaar` (`utils/encryption.js`), `maskCustomer` (`customer.service.js:21`) |
 | 2.12 | Employee session expiration | ✅ | Access token 15 min, refresh 7 days (`env.js:63-64`); `SESSION_TTL_MS` (`backend/src/modules/auth/session.service.js:10`). No idle timeout |
 | 2.13 | Revoke access when employees leave | ✅ | Every request checks `isActive` and `deletedAt` (`middlewares/auth.js:46`); delete revokes sessions (`employee.routes.js:587`) |
 
@@ -126,7 +126,7 @@ Mostly legal/document work. Processors seen in the code:
 |-----------|---------|------|
 | AWS S3 (ap-south-1) | Document storage | `backend/src/services/storage.service.js`, `config/s3.js` |
 | SMS DLT provider | OTP, reminders | `backend/src/modules/sms/` |
-| Surepass / Sandbox | Aadhaar OKYC, CIBIL | `backend/src/modules/kyc/`, `credit-scores/` |
+| Surepass / Sandbox | Aadhaar OKYC, DigiLocker | `backend/src/modules/kyc/`, `digilocker/` |
 | DigiLocker | e-KYC documents | `backend/src/modules/digilocker/` |
 | Email provider | Notifications | `sendAccountDeactivatedEmail` (customers module) |
 

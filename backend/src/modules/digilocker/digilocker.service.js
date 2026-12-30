@@ -35,7 +35,8 @@ async function surepass(step, path, data) {
   if (code === 404) return null;
   if (code >= 200 && code < 300 && body?.success !== false && body?.data) return body.data;
 
-  logger.warn({ step, code, json: !!body }, '[DigiLocker] Surepass request failed');
+  // Not `code`: the logger redacts that key (OTPs). message_code is Surepass's reason label, no personal data.
+  logger.warn({ step, httpStatus: code, reason: text(body?.message_code), json: !!body }, '[DigiLocker] Surepass request failed');
   // Our token, not the staff member's login: passing on a 401 would sign them out. A 403 without JSON is their firewall.
   if (code === 401 || (code === 403 && body)) throw new AppError('DigiLocker is not set up correctly. Contact your administrator, or use Manual KYC.', 503);
   throw new AppError('DigiLocker is unavailable. Please try again later.', 502);

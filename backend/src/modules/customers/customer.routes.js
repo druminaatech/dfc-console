@@ -110,13 +110,15 @@ router.delete('/:id', requirePermission(PERMISSIONS.CUSTOMER_DELETE), asyncHandl
 
   // Every stored file of the customer and their loans, replaced ones included: removed from storage once the rows are gone
   const ofCustomer = { OR: [{ customerId: req.params.id }, { loan: { customerId: req.params.id } }] };
-  const [docs, guarantors, nominees] = await Promise.all([
+  const [docs, guarantors, nominees, cibilReports] = await Promise.all([
     prisma.document.findMany({ where: ofCustomer, select: { filePath: true } }),
     prisma.guarantor.findMany({ where: ofCustomer, select: { photoPath: true, documentPath: true } }),
     prisma.nominee.findMany({ where: ofCustomer, select: { photoPath: true, documentPath: true } }),
+    prisma.cibilReport.findMany({ where: { customerId: req.params.id }, select: { pdfKey: true } }),
   ]);
   const fileKeys = [...new Set([
     customer.photoPath, ...docs.map((d) => d.filePath), ...[...guarantors, ...nominees].flatMap((p) => [p.photoPath, p.documentPath]),
+    ...cibilReports.map((r) => r.pdfKey),
   ].filter(Boolean))];
 
   await prisma.$transaction(async (tx) => {
@@ -124,7 +126,7 @@ router.delete('/:id', requirePermission(PERMISSIONS.CUSTOMER_DELETE), asyncHandl
     // and KYC consent rows (no foreign key) are kept as the record of what the customer agreed to.
     await tx.customerDraft.updateMany({ where: { customerId: req.params.id }, data: { customerId: null } });
     await tx.loanDraft.deleteMany({ where: { customerId: req.params.id } });
-    await tx.creditScoreRequest.deleteMany({ where: { customerId: req.params.id } });
+    await tx.cibilReport.deleteMany({ where: { customerId: req.params.id } });
     await tx.kycAuditLog.deleteMany({ where: { customerId: req.params.id } });
     await tx.aadhaarKycSession.deleteMany({ where: { customerId: req.params.id } });
     await tx.nominee.deleteMany({ where: { customerId: req.params.id } });

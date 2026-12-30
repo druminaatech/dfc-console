@@ -64,11 +64,11 @@ async function main() {
       })
       console.log(`- Deleted ${resNotif.count} Notifications`)
 
-      // 3. Credit Score Requests
-      const resCSR = await tx.creditScoreRequest.deleteMany({
+      // 3. CIBIL reports
+      const resCibil = await tx.cibilReport.deleteMany({
         where: { customer: { appNo: { startsWith: 'TEST-CUS-' } } }
       })
-      console.log(`- Deleted ${resCSR.count} Credit Score Requests`)
+      console.log(`- Deleted ${resCibil.count} CIBIL reports`)
 
       // 4. Payments
       const resPay = await tx.payment.deleteMany({

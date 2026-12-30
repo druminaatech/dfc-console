@@ -64,7 +64,6 @@ const options = {
       { name: 'Dashboard', description: 'Dashboard summary' },
       { name: 'Notifications', description: 'Notification management' },
       { name: 'Renewals', description: 'Loan renewals' },
-      { name: 'Credit Scores', description: 'Credit score checks' },
       { name: 'Settings', description: 'System settings' },
       { name: 'Master', description: 'Master data (states, cities, loan types, etc.)' },
       { name: 'Branches', description: 'Branch management' },

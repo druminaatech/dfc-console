@@ -21,7 +21,7 @@ export const API_ENDPOINTS = {
   DASHBOARD: '/dashboard',
   NOTIFICATIONS: '/notifications',
   RENEWALS: '/renewals',
-  CREDIT_SCORES: '/credit-scores',
+  CREDIT_REPORTS: '/credit-reports',
   SETTINGS: '/settings',
   AUDIT_LOGS: '/audit-logs',
   CUSTOMER_DRAFTS: '/customer-drafts',
